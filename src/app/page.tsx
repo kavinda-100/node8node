@@ -1,7 +1,9 @@
-import { requireAuth } from "@/lib/auth-utils";
+import LogOutButton from "@/components/auth/log-out-button";
 
-export default async function Home() {
-  await requireAuth();
-
-  return <section className="text-2xl font-bold text-red-400">hi</section>;
+export default function Home() {
+  return (
+    <section className="text-2xl font-bold text-red-400">
+      <LogOutButton />
+    </section>
+  );
 }
