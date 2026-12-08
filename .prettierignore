@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+/prisma
+/src/generated
+.idea
+.agents
+.claude
+.cursor
+.devin
+.next
