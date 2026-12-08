@@ -16,6 +16,22 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Social sign-in
+
+To enable Google or GitHub sign-in, set `BETTER_AUTH_URL` to the app's origin
+and configure the corresponding environment variables:
+
+```dotenv
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GITHUB_CLIENT_ID=
+GITHUB_CLIENT_SECRET=
+```
+
+Register `<BETTER_AUTH_URL>/api/auth/callback/google` as the Google OAuth
+redirect URI and `<BETTER_AUTH_URL>/api/auth/callback/github` as the GitHub
+OAuth callback URL. Restart the server after changing environment variables.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.

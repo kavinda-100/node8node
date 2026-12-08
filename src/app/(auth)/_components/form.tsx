@@ -25,6 +25,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { authClient } from "@/lib/auth-client";
+import { GoogleSignInButton } from "./google-sign-in-button";
+import { GitHubSignInButton } from "./github-sign-in-button";
 
 const signInSchema = z.object({
   email: z.email("Enter a valid email address."),
@@ -150,16 +152,9 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
             </Button>
             <FieldSeparator>Or continue with</FieldSeparator>
             <div className="grid grid-cols-2 gap-3">
-              <Button type="button" variant="outline" size="lg" disabled>
-                Google
-              </Button>
-              <Button type="button" variant="outline" size="lg" disabled>
-                GitHub
-              </Button>
+              <GoogleSignInButton />
+              <GitHubSignInButton />
             </div>
-            <p className="text-center text-xs text-muted-foreground">
-              Social sign-in is coming soon.
-            </p>
           </FieldGroup>
         </form>
       </CardContent>
