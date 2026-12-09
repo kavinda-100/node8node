@@ -9,6 +9,12 @@ export const processTask = inngest.createFunction(
       model: google("gemini-3.5-flash-lite"),
       instructions: "you are a helpful assistant",
       prompt: "Write a vegetarian lasagna recipe for 4 people.",
+      experimental_telemetry: {
+        isEnabled: true,
+        functionId: "gemini-generate-text",
+        recordInputs: true,
+        recordOutputs: true,
+      },
     });
 
     return steps;

@@ -5,8 +5,10 @@ import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "@/components/ui/toast";
 import { useRouter } from "next/navigation";
+import { LogOutIcon } from "lucide-react";
+import { SidebarMenuButton } from "@/components/ui/sidebar";
 
-const LogOutButton = () => {
+const LogOutButton = ({ sidebar = false }: { sidebar?: boolean }) => {
   const [pending, setPending] = useState(false);
   const router = useRouter();
 
@@ -31,6 +33,21 @@ const LogOutButton = () => {
     } finally {
       setPending(false);
     }
+  }
+
+  if (sidebar) {
+    return (
+      <SidebarMenuButton
+        type="button"
+        onClick={handleSignOut}
+        disabled={pending}
+        tooltip="Sign out"
+        className="h-10 gap-3 px-3 cursor-pointer"
+      >
+        <LogOutIcon aria-hidden="true" />
+        <span>{pending ? "Signing out..." : "Sign out"}</span>
+      </SidebarMenuButton>
+    );
   }
 
   return (

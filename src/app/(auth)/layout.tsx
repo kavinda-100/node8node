@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Workflow } from "lucide-react";
+import Image from "next/image";
 import React from "react";
 
 export default function AuthLayout({
@@ -13,7 +13,7 @@ export default function AuthLayout({
         href="/"
         className="flex items-center gap-2 font-semibold tracking-tight"
       >
-        <Workflow className="size-5" aria-hidden="true" />
+        <Image src="/logo.svg" alt="" width={39} height={16} />
         Node8Node
       </Link>
       <div className="w-full max-w-md">{children}</div>
