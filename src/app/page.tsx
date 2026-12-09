@@ -5,6 +5,7 @@ import { SocialSignInSuccess } from "@/app/(auth)/_components/social-sign-in-suc
 import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { useTRPC } from "@/trpc/client";
+import Link from "next/link";
 
 export default function Home() {
   const trpc = useTRPC();
@@ -19,6 +20,9 @@ export default function Home() {
       >
         {helloMutation.isPending ? "Loading..." : "Send Inngest Event"}
       </Button>
+      <Link href={"/workflows"} className="text-blue-500 underline">
+        Go to Dashboard
+      </Link>
     </section>
   );
 }
