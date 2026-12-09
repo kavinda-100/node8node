@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="JsonSchemaMappingsProjectConfiguration">
+    <state>
+      <map>
+        <entry key="mprocs Configuration file">
+          <value>
+            <SchemaInfo>
+              <option name="name" value="mprocs Configuration file" />
+              <option name="relativePathToSchema" value="https://www.schemastore.org/mprocs-0.6.4.json" />
+              <option name="applicationDefined" value="true" />
+              <option name="patterns">
+                <list>
+                  <Item>
+                    <option name="path" value="mprocs.yml" />
+                  </Item>
+                  <Item>
+                    <option name="path" value="mprocs.yaml" />
+                  </Item>
+                </list>
+              </option>
+            </SchemaInfo>
+          </value>
+        </entry>
+      </map>
+    </state>
+  </component>
+</project>
