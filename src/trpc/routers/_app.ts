@@ -7,6 +7,7 @@ export const appRouter = createTRPCRouter({
       name: "app/task.created",
       data: { userId: ctx.auth.user.id },
     });
+
     return {
       greeting: `hello ${ctx.auth.user.name}`,
     };

@@ -1,14 +1,16 @@
 import { inngest } from "@/inngest/client";
+import { google } from "@ai-sdk/google";
+import { generateText } from "ai";
 
 export const processTask = inngest.createFunction(
   { id: "process-task", triggers: { event: "app/task.created" } },
   async ({ event, step }) => {
-    const result = await step.run("handle-task", async () => {
-      return { processed: true, userId: event.data.userId };
+    const { steps } = await step.ai.wrap("gemini-generate-text", generateText, {
+      model: google("gemini-3.5-flash-lite"),
+      instructions: "you are a helpful assistant",
+      prompt: "Write a vegetarian lasagna recipe for 4 people.",
     });
 
-    await step.sleep("pause", "1s");
-
-    return { message: `Task ${event.data.userId} complete`, result };
+    return steps;
   },
 );

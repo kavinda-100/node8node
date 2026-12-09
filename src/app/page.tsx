@@ -13,7 +13,12 @@ export default function Home() {
     <section className="text-2xl font-bold text-red-400">
       <SocialSignInSuccess />
       <LogOutButton />
-      <Button onClick={() => helloMutation.mutate()}>Send Event</Button>
+      <Button
+        onClick={() => helloMutation.mutate()}
+        disabled={helloMutation.isPending}
+      >
+        {helloMutation.isPending ? "Loading..." : "Send Inngest Event"}
+      </Button>
     </section>
   );
 }
