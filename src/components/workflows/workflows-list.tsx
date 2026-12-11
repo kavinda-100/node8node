@@ -10,7 +10,7 @@ import { useRouter } from "next/navigation";
 import { useUpgradeModel } from "@/hooks/use-upgradeModel";
 
 const WorkflowsList = () => {
-  const { query, setLimit, setPage } = useSuspenseGetManyWorkflows();
+  const { query } = useSuspenseGetManyWorkflows();
   return (
     <>
       <h1>Workflows List</h1>
