@@ -25,6 +25,8 @@ import {
   SidebarSeparator,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { authClient } from "@/lib/auth-client";
+import { useHasActiveSubscription } from "@/hooks/subscriptions/use-polar-subscription";
 
 const links = [
   { name: "Workflows", href: "/workflows", icon: WaypointsIcon },
@@ -35,6 +37,7 @@ const links = [
 export default function AppSidebar() {
   const pathname = usePathname();
   const { setOpenMobile } = useSidebar();
+  const { hasActiveSubscription, isLoading } = useHasActiveSubscription();
 
   return (
     <Sidebar collapsible="icon">
@@ -98,21 +101,30 @@ export default function AppSidebar() {
       <SidebarSeparator />
       <SidebarFooter className="p-3 group-data-[collapsible=icon]:p-2">
         <SidebarMenu className="gap-1">
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              type="button"
-              tooltip="Upgrade to pro"
-              className="h-10 gap-3 px-3 cursor-pointer"
-            >
-              <SparklesIcon aria-hidden="true" />
-              <span>Upgrade to pro</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+          {!isLoading && !hasActiveSubscription && (
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                type="button"
+                tooltip="Upgrade to pro"
+                className="h-10 gap-3 px-3 cursor-pointer"
+                onClick={() =>
+                  authClient.checkout({
+                    slug: "pro",
+                    success_url: "/workflows",
+                  })
+                }
+              >
+                <SparklesIcon aria-hidden="true" />
+                <span>Upgrade to pro</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          )}
           <SidebarMenuItem>
             <SidebarMenuButton
               type="button"
               tooltip="Building portal"
               className="h-10 gap-3 px-3 cursor-pointer"
+              onClick={() => authClient.customer.portal()}
             >
               <PanelsTopLeftIcon aria-hidden="true" />
               <span>Building portal</span>
