@@ -6,8 +6,8 @@ import { z } from "zod";
 export const workflowRouter = createTRPCRouter({
   create: premiumProcedure.mutation(async ({ ctx }) => {
     try {
-      // Create a new workflow with default values
-      // no need to pass any input, just create a new workflow for the user
+      // Create a new workflows with default values
+      // no need to pass any input, just create a new workflows for the user
       const workflow = await db.workflow.create({
         data: {
           name: "New Workflow",
@@ -22,10 +22,10 @@ export const workflowRouter = createTRPCRouter({
         workflow,
       };
     } catch (error) {
-      console.error({ message: "Failed to create workflow", error });
+      console.error({ message: "Failed to create workflows", error });
       throw new TRPCError({
         code: "INTERNAL_SERVER_ERROR",
-        message: "Failed to create workflow",
+        message: "Failed to create workflows",
       });
     }
   }),
@@ -50,10 +50,10 @@ export const workflowRouter = createTRPCRouter({
           workflow,
         };
       } catch (error) {
-        console.error({ message: "Failed to delete workflow", error });
+        console.error({ message: "Failed to delete workflows", error });
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
-          message: "Failed to delete workflow",
+          message: "Failed to delete workflows",
         });
       }
     }),
@@ -84,10 +84,10 @@ export const workflowRouter = createTRPCRouter({
           workflow,
         };
       } catch (error) {
-        console.error({ message: "Failed to update workflow", error });
+        console.error({ message: "Failed to update workflows", error });
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
-          message: "Failed to update workflow",
+          message: "Failed to update workflows",
         });
       }
     }),
@@ -108,10 +108,10 @@ export const workflowRouter = createTRPCRouter({
           },
         });
       } catch (error) {
-        console.error({ message: "Failed to retrieve workflow", error });
+        console.error({ message: "Failed to retrieve workflows", error });
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
-          message: "Failed to retrieve workflow",
+          message: "Failed to retrieve workflows",
         });
       }
 

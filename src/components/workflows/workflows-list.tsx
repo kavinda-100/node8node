@@ -1,19 +1,68 @@
 "use client";
 
 import React from "react";
-import { useSuspenseGetManyWorkflows } from "@/hooks/workflows/use-workflows";
+import {
+  useCreateWorkflow,
+  useSuspenseGetManyWorkflows,
+} from "@/hooks/workflows/use-workflows";
+import { EntityContainer, EntityHeader } from "@/components/entity-components";
+import { useRouter } from "next/navigation";
 
 const WorkflowsList = () => {
   const { query, setLimit, setPage } = useSuspenseGetManyWorkflows();
   return (
-    <div>
+    <>
       <h1>Workflows List</h1>
       {query.isLoading ? (
         <p>Loading...</p>
       ) : (
         <p>{JSON.stringify(query.data, null, 2)}</p>
       )}
-    </div>
+    </>
   );
 };
 export default WorkflowsList;
+
+const WorkflowHeader = ({ disable }: { disable?: boolean }) => {
+  const createWorkflowMutation = useCreateWorkflow();
+  const router = useRouter();
+
+  const handleCreateWorkflow = () => {
+    createWorkflowMutation.mutate(undefined, {
+      onSuccess: (data) => {
+        router.push(`/workflows/${data.workflow.id}`);
+      },
+      onError: (error) => {
+        // TODO: upgrade model
+      },
+    });
+  };
+  return (
+    <>
+      <EntityHeader
+        title={"Workflows"}
+        description={"Manage your workflows here."}
+        newButtonLabel={"New Workflow"}
+        onNew={handleCreateWorkflow}
+        disabled={createWorkflowMutation.isPending || disable}
+        isCreating={createWorkflowMutation.isPending}
+      />
+    </>
+  );
+};
+
+export const WorkflowsContainer = ({
+  children,
+}: {
+  children: React.ReactNode;
+}) => {
+  return (
+    <EntityContainer
+      header={<WorkflowHeader />}
+      search={<></>}
+      pagination={<></>}
+    >
+      {children}
+    </EntityContainer>
+  );
+};

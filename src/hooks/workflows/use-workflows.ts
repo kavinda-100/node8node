@@ -1,8 +1,13 @@
 "use client";
 
 import { useTRPC } from "@/trpc/client";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQueryClient,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
 import React from "react";
+import { toast } from "@/components/ui/toast";
 
 export function useSuspenseGetManyWorkflows() {
   const trpc = useTRPC();
@@ -21,4 +26,32 @@ export function useSuspenseGetManyWorkflows() {
     setLimit,
     setPage,
   };
+}
+
+export function useCreateWorkflow() {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+
+  return useMutation(
+    trpc.workflows.create.mutationOptions({
+      onSuccess: (data) => {
+        void queryClient.invalidateQueries({
+          queryKey: trpc.workflows.getMany.queryKey(),
+        });
+        toast.add({
+          type: "success",
+          title: `${data.workflow.name} created`,
+          description: `New workflow created successfully`,
+        });
+      },
+      onError: (error) => {
+        console.error("Failed to create workflows", error);
+        toast.add({
+          type: "error",
+          title: "Failed to create workflows",
+          description: error.message,
+        });
+      },
+    }),
+  );
 }
