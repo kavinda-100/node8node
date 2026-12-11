@@ -7,6 +7,7 @@ import {
 } from "@/hooks/workflows/use-workflows";
 import { EntityContainer, EntityHeader } from "@/components/entity-components";
 import { useRouter } from "next/navigation";
+import { useUpgradeModel } from "@/hooks/use-upgradeModel";
 
 const WorkflowsList = () => {
   const { query, setLimit, setPage } = useSuspenseGetManyWorkflows();
@@ -25,6 +26,7 @@ export default WorkflowsList;
 
 const WorkflowHeader = ({ disable }: { disable?: boolean }) => {
   const createWorkflowMutation = useCreateWorkflow();
+  const { handlerError, modal } = useUpgradeModel();
   const router = useRouter();
 
   const handleCreateWorkflow = () => {
@@ -33,12 +35,13 @@ const WorkflowHeader = ({ disable }: { disable?: boolean }) => {
         router.push(`/workflows/${data.workflow.id}`);
       },
       onError: (error) => {
-        // TODO: upgrade model
+        handlerError(error);
       },
     });
   };
   return (
     <>
+      {modal}
       <EntityHeader
         title={"Workflows"}
         description={"Manage your workflows here."}

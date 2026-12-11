@@ -1,4 +1,8 @@
-import { createTRPCRouter, premiumProcedure } from "@/trpc/init";
+import {
+  createTRPCRouter,
+  premiumProcedure,
+  protectedProcedure,
+} from "@/trpc/init";
 import { db } from "@/lib/prisma";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
@@ -91,7 +95,7 @@ export const workflowRouter = createTRPCRouter({
         });
       }
     }),
-  getOne: premiumProcedure
+  getOne: protectedProcedure
     .input(
       z.object({
         workflowId: z.string().min(1),
@@ -128,7 +132,7 @@ export const workflowRouter = createTRPCRouter({
         workflow,
       };
     }),
-  getMany: premiumProcedure
+  getMany: protectedProcedure
     .input(
       z.object({
         limit: z.number().min(1).max(100).default(10),
