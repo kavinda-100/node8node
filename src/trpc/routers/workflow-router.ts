@@ -6,6 +6,7 @@ import {
 import { db } from "@/lib/prisma";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import { PAGINATION } from "@/configs/constants";
 
 export const workflowRouter = createTRPCRouter({
   create: premiumProcedure.mutation(async ({ ctx }) => {
@@ -135,24 +136,49 @@ export const workflowRouter = createTRPCRouter({
   getMany: protectedProcedure
     .input(
       z.object({
-        limit: z.number().min(1).max(100).default(10),
-        page: z.number().min(1).max(100).default(1),
+        limit: z
+          .number()
+          .min(1)
+          .max(PAGINATION.MAX_LIMIT)
+          .default(PAGINATION.DEFAULT_LIMIT),
+        page: z
+          .number()
+          .min(1)
+          .max(PAGINATION.MAX_PAGE_NUMBER)
+          .default(PAGINATION.DEFAULT_PAGE_NUMBER),
+        search: z.string().default("").optional(),
       }),
     )
     .query(async ({ ctx, input }) => {
       let workflows;
+      let totalCount;
 
       try {
-        workflows = await db.workflow.findMany({
-          where: {
-            userId: ctx.auth.user.id,
-          },
-          orderBy: {
-            createdAt: "desc",
-          },
-          take: input.limit,
-          skip: (input.page - 1) * input.limit,
-        });
+        [workflows, totalCount] = await Promise.all([
+          db.workflow.findMany({
+            where: {
+              userId: ctx.auth.user.id,
+              name: {
+                contains: input.search,
+                mode: "insensitive",
+              },
+            },
+            orderBy: {
+              updatedAt: "desc",
+            },
+            take: input.limit,
+            skip: (input.page - 1) * input.limit,
+          }),
+          db.workflow.count({
+            where: {
+              userId: ctx.auth.user.id,
+              name: {
+                contains: input.search,
+                mode: "insensitive",
+              },
+            },
+          }),
+        ]);
       } catch (error) {
         console.error({ message: "Failed to retrieve workflows", error });
         throw new TRPCError({
@@ -161,10 +187,20 @@ export const workflowRouter = createTRPCRouter({
         });
       }
 
+      const totalPages = Math.ceil(totalCount / input.limit);
+      const currentPage = input.page;
+      const hasNextPage = currentPage < totalPages;
+      const hasPreviousPage = currentPage > 1;
+
       return {
         success: true,
         message: "Workflows retrieved successfully",
         workflows,
+        totalCount,
+        totalPages,
+        currentPage,
+        hasNextPage,
+        hasPreviousPage,
       };
     }),
 });
