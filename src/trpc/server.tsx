@@ -1,12 +1,15 @@
 import "server-only"; // <-- ensure this file cannot be imported from the client
 
-import { createTRPCOptionsProxy } from "@trpc/tanstack-react-query";
+import {
+  createTRPCOptionsProxy,
+  TRPCQueryOptions,
+} from "@trpc/tanstack-react-query";
 import { createTRPCClient, httpLink, routerType } from "@trpc/client";
 import React, { cache } from "react";
 import { createTRPCContext } from "./init";
 import { makeQueryClient } from "./query-client";
 import { appRouter } from "./routers/_app";
-import { HydrationBoundary, dehydrate } from "@tanstack/react-query";
+import { HydrationBoundary, dehydrate, noop } from "@tanstack/react-query";
 import type { AppRouter } from "./routers/_app";
 
 // IMPORTANT: Create a stable getter for the query client that
@@ -39,13 +42,13 @@ export function HydrateClient(props: { children: React.ReactNode }) {
   );
 }
 
-// export function prefetch<T extends ReturnType<TRPCQueryOptions<any>>>(
-//     queryOptions: T,
-// ) {
-//     const queryClient = getQueryClient();
-//     if (queryOptions.queryKey[1]?.type === 'infinite') {
-//         void queryClient.infiniteQuery(queryOptions as any).catch(noop);
-//     } else {
-//         void queryClient.query(queryOptions).catch(noop);
-//     }
-// }
+export function prefetch<T extends ReturnType<TRPCQueryOptions<any>>>(
+  queryOptions: T,
+) {
+  const queryClient = getQueryClient();
+  if (queryOptions.queryKey[1]?.type === "infinite") {
+    void queryClient.infiniteQuery(queryOptions as any).catch(noop);
+  } else {
+    void queryClient.query(queryOptions).catch(noop);
+  }
+}
