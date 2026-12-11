@@ -11,7 +11,7 @@ const Layout = ({ children }: LayoutProps) => {
       <header className="flex h-14 shrink-0 items-center border-b px-4">
         <SidebarTrigger />
       </header>
-      <main className={"flex-1 p-4"}>{children}</main>
+      <main className={"flex-1"}>{children}</main>
     </>
   );
 };
