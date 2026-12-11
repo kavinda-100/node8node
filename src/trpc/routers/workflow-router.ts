@@ -6,6 +6,7 @@ import {
 import { db } from "@/lib/prisma";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import { faker } from "@faker-js/faker";
 import { PAGINATION } from "@/configs/constants";
 
 export const workflowRouter = createTRPCRouter({
@@ -15,8 +16,8 @@ export const workflowRouter = createTRPCRouter({
       // no need to pass any input, just create a new workflows for the user
       const workflow = await db.workflow.create({
         data: {
-          name: "New Workflow",
-          description: "New Workflow Description",
+          name: `New Workflow ${faker.lorem.slug({ min: 1, max: 2 })}`,
+          description: faker.lorem.words({ min: 4, max: 5 }),
           userId: ctx.auth.user.id,
         },
       });

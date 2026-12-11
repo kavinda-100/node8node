@@ -5,9 +5,16 @@ import {
   useCreateWorkflow,
   useSuspenseGetManyWorkflows,
 } from "@/hooks/workflows/use-workflows";
-import { EntityContainer, EntityHeader } from "@/components/entity-components";
+import {
+  EntityContainer,
+  EntityHeader,
+  EntityPagination,
+  EntitySearch,
+} from "@/components/entity-components";
 import { useRouter } from "next/navigation";
 import { useUpgradeModel } from "@/hooks/use-upgradeModel";
+import { useWorkflowsParam } from "@/hooks/workflows/use-workflows-param";
+import { useEntitySearch } from "@/hooks/use-entity-search";
 
 const WorkflowsList = () => {
   const { query } = useSuspenseGetManyWorkflows();
@@ -62,10 +69,40 @@ export const WorkflowsContainer = ({
   return (
     <EntityContainer
       header={<WorkflowHeader />}
-      search={<></>}
-      pagination={<></>}
+      search={<WorkflowSearch />}
+      pagination={<WorkflowPagination />}
     >
       {children}
     </EntityContainer>
+  );
+};
+
+export const WorkflowSearch = () => {
+  const [params, setParams] = useWorkflowsParam();
+  const { searchValue, onSearchChange } = useEntitySearch({
+    params,
+    setParams,
+  });
+
+  return (
+    <EntitySearch
+      value={searchValue}
+      onChange={onSearchChange}
+      placeholder={"Search workflows..."}
+    />
+  );
+};
+
+export const WorkflowPagination = () => {
+  const { query } = useSuspenseGetManyWorkflows();
+  const [params, setParams] = useWorkflowsParam();
+
+  return (
+    <EntityPagination
+      disabled={query.isFetching}
+      page={query.data.currentPage}
+      totalPages={query.data.totalPages}
+      onPageChange={(page) => setParams({ ...params, page })}
+    />
   );
 };

@@ -1,7 +1,8 @@
 import React from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import Link from "next/link";
-import { PlusIcon } from "lucide-react";
+import { PlusIcon, SearchIcon } from "lucide-react";
+import { Input } from "@/components/ui/input";
 
 // ----------- EntityHeader Component -----------
 type EntityHeaderProps = {
@@ -70,6 +71,75 @@ export const EntityContainer: React.FC<EntityContainerProps> = ({
         {children}
       </div>
       {pagination}
+    </div>
+  );
+};
+
+// ----------- EntitySearch Component -----------
+type EntitySearchProps = {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+};
+export const EntitySearch: React.FC<EntitySearchProps> = ({
+  value,
+  onChange,
+  placeholder,
+}) => {
+  return (
+    <div className={"relative ml-auto"}>
+      <SearchIcon
+        className={
+          "size-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+        }
+      />
+      <Input
+        type="text"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder || "Search..."}
+        className={"mex-w-[200px] bg-background shadow-none border-border pl-8"}
+      />
+    </div>
+  );
+};
+
+// ----------- EntityPagination Component -----------
+type EntityPaginationProps = {
+  page: number;
+  totalPages: number;
+  onPageChange: (page: number) => void;
+  disabled?: boolean;
+};
+
+export const EntityPagination: React.FC<EntityPaginationProps> = ({
+  page,
+  totalPages,
+  onPageChange,
+  disabled,
+}) => {
+  return (
+    <div className={"flex items-center justify-between gap-x-2 w-full"}>
+      <div className={"flex-1 text-sm text-muted-foreground"}>
+        Page {page} of {totalPages || 1}
+      </div>
+
+      <div className={"flex items-center justify-end py-4"}>
+        <Button
+          variant={"outline"}
+          onClick={() => onPageChange(Math.max(1, page - 1))}
+          disabled={page <= 1 || disabled}
+        >
+          Previous
+        </Button>
+        <Button
+          variant={"outline"}
+          onClick={() => onPageChange(Math.min(totalPages, page + 1))}
+          disabled={page >= totalPages || disabled}
+        >
+          Next
+        </Button>
+      </div>
     </div>
   );
 };

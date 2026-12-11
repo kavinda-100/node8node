@@ -24,6 +24,7 @@
     "@ai-sdk/google": "^4.0.133",
     "@ai-sdk/openai": "^4.0.130",
     "@base-ui/react": "^1.9.0",
+    "@faker-js/faker": "^10.6.0",
     "@hookform/resolvers": "^7.0.12",
     "@polar-sh/better-auth": "^3.0.1",
     "@polar-sh/sdk": "^1.6.0",
