@@ -77,3 +77,22 @@ export function useRemoveWorkflow() {
     }),
   );
 }
+
+export function useUpdateWorkflow() {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+
+  return useMutation(
+    trpc.workflows.update.mutationOptions({
+      onSuccess: (data) => {
+        void queryClient.invalidateQueries({
+          queryKey: trpc.workflows.getMany.queryKey(),
+        });
+        void queryClient.invalidateQueries({
+          queryKey: trpc.workflows.getOne.queryKey(),
+        });
+        toast.add({ type: "success", title: `${data.workflow.name} updated` });
+      },
+    }),
+  );
+}
