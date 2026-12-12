@@ -3,11 +3,17 @@
 import React from "react";
 import {
   useCreateWorkflow,
+  useRemoveWorkflow,
   useSuspenseGetManyWorkflows,
 } from "@/hooks/workflows/use-workflows";
 import {
   EntityContainer,
+  EntityEmptyView,
+  EntityErrorView,
   EntityHeader,
+  EntityItemView,
+  EntityListView,
+  EntityLoadingView,
   EntityPagination,
   EntitySearch,
 } from "@/components/entity-components";
@@ -15,21 +21,40 @@ import { useRouter } from "next/navigation";
 import { useUpgradeModel } from "@/hooks/use-upgradeModel";
 import { useWorkflowsParam } from "@/hooks/workflows/use-workflows-param";
 import { useEntitySearch } from "@/hooks/use-entity-search";
+import type { Workflow } from "@/generated/prisma/client";
+import { WorkflowIcon } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
+import { toast } from "@/components/ui/toast";
 
-const WorkflowsList = () => {
+const Workflows = () => {
   const { query } = useSuspenseGetManyWorkflows();
+
   return (
-    <>
-      <h1>Workflows List</h1>
-      {query.isLoading ? (
-        <p>Loading...</p>
-      ) : (
-        <p>{JSON.stringify(query.data, null, 2)}</p>
-      )}
-    </>
+    <EntityListView
+      items={query.data.workflows}
+      getKey={(workflow) => workflow.id}
+      emptyView={<WorkflowsEmptyView />}
+      renderItem={(workflow) => <WorkflowsItem workflow={workflow} />}
+    />
   );
 };
-export default WorkflowsList;
+export default Workflows;
+
+export const WorkflowsItem = ({ workflow }: { workflow: Workflow }) => {
+  const removeWorkflow = useRemoveWorkflow();
+
+  return (
+    <EntityItemView
+      href={`/workflows/${workflow.id}`}
+      title={workflow.name}
+      description={workflow.description ?? ""}
+      footerText={`Created ${formatDistanceToNow(new Date(workflow.createdAt), { addSuffix: true })} - Updated ${formatDistanceToNow(new Date(workflow.updatedAt), { addSuffix: true })}`}
+      image={<WorkflowIcon className="size-6" />}
+      onRemove={() => removeWorkflow.mutate({ workflowId: workflow.id })}
+      isRemoving={removeWorkflow.isPending}
+    />
+  );
+};
 
 const WorkflowHeader = ({ disable }: { disable?: boolean }) => {
   const createWorkflowMutation = useCreateWorkflow();
@@ -104,5 +129,49 @@ export const WorkflowPagination = () => {
       totalPages={query.data.totalPages}
       onPageChange={(page) => setParams({ ...params, page })}
     />
+  );
+};
+
+export const WorkflowsLoadingView = () => {
+  return <EntityLoadingView entity={"workflows"} />;
+};
+
+export const WorkflowsErrorView = () => {
+  return (
+    <EntityErrorView
+      entity={"workflows"}
+      message={"An error occurred while fetching workflows."}
+    />
+  );
+};
+
+export const WorkflowsEmptyView = () => {
+  const createWorkflow = useCreateWorkflow();
+  const { handlerError, modal } = useUpgradeModel();
+  const router = useRouter();
+
+  const handleCreateWorkflow = () => {
+    createWorkflow.mutate(undefined, {
+      onSuccess: (data) => {
+        router.push(`/workflows/${data.workflow.id}`);
+      },
+      onError: (error) => {
+        handlerError(error);
+      },
+    });
+  };
+
+  return (
+    <>
+      {modal}
+      <EntityEmptyView
+        emptyTitle={"No workflows found"}
+        emptyDescription={
+          "No workflows to be found or you haven't created any yet. Click the button below to create a workflow."
+        }
+        onNew={handleCreateWorkflow}
+        loading={createWorkflow.isPending}
+      />
+    </>
   );
 };
