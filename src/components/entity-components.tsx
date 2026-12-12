@@ -8,9 +8,11 @@ import Link from "next/link";
 import {
   AlertTriangleIcon,
   Loader2Icon,
+  MoreVerticalIcon,
   PackageOpenIcon,
   PlusIcon,
   SearchIcon,
+  Trash2Icon,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
@@ -21,6 +23,20 @@ import {
   EmptyContent,
   EmptyMedia,
 } from "@/components/ui/empty";
+import { cn } from "@/lib/utils";
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 // ----------- EntityHeader Component -----------
 type EntityHeaderProps = {
@@ -216,12 +232,12 @@ export const EntityErrorView: React.FC<EntityErrorViewProps> = ({
 };
 
 // ----------- EntityEmptyView Component -----------
-type EntityEmptyViewProps = {
+interface EntityEmptyViewProps {
   onNew?: () => void;
   emptyTitle?: string;
   emptyDescription?: string;
   loading?: boolean;
-};
+}
 export const EntityEmptyView: React.FC<EntityEmptyViewProps> = ({
   emptyTitle,
   emptyDescription,
@@ -229,7 +245,11 @@ export const EntityEmptyView: React.FC<EntityEmptyViewProps> = ({
   loading,
 }) => {
   return (
-    <Empty className={"border border-dashed"}>
+    <Empty
+      className={
+        "border border-dashed bg-white dark:bg-black dark:border-neutral-800"
+      }
+    >
       <EmptyHeader>
         <EmptyMedia variant={"icon"}>
           <PackageOpenIcon className={"size-10 text-muted-foreground"} />
@@ -250,5 +270,131 @@ export const EntityEmptyView: React.FC<EntityEmptyViewProps> = ({
         )}
       </EmptyContent>
     </Empty>
+  );
+};
+
+// ----------- EntityListView Component -----------
+interface EntityListViewProps<T> {
+  items: T[];
+  renderItem: (item: T, index: number) => React.ReactNode;
+  getKey?: (item: T, index: number) => string | number;
+  emptyView?: React.ReactNode;
+  className?: string;
+}
+export const EntityListView = <T,>({
+  items,
+  renderItem,
+  getKey,
+  emptyView,
+  className,
+}: EntityListViewProps<T>) => {
+  if (items.length === 0 && emptyView) {
+    return (
+      <div className={"flex-1 flex items-center justify-center"}>
+        <div className={"max-w-xl mx-auto w-full"}>{emptyView}</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={cn("flex flex-col gap-3", className)}>
+      {items.map((item, index) => (
+        <React.Fragment key={getKey ? getKey(item, index) : index}>
+          {renderItem(item, index)}
+        </React.Fragment>
+      ))}
+    </div>
+  );
+};
+
+// ----------- EntityItemView Component -----------
+interface EntityItemViewProps {
+  href: string;
+  title: string;
+  description?: string;
+  footerText?: string;
+  image?: React.ReactNode;
+  actions?: React.ReactNode;
+  onRemove?: () => void | Promise<void>;
+  isRemoving?: boolean;
+  className?: string;
+}
+export const EntityItemView: React.FC<EntityItemViewProps> = ({
+  href,
+  title,
+  description,
+  footerText,
+  image,
+  actions,
+  onRemove,
+  isRemoving,
+  className,
+}) => {
+  return (
+    <Card
+      className={cn(
+        "relative gap-0 border border-dashed border-transparent p-0 ring-0 hover:border-border focus-within:ring-1 focus-within:ring-ring",
+        isRemoving && "opacity-50",
+        className,
+      )}
+    >
+      <Link
+        href={href}
+        prefetch
+        className="group flex min-w-0 gap-4 p-4 pr-16 outline-none sm:p-5 sm:pr-16"
+      >
+        {image && (
+          <div className="flex size-11 shrink-0 items-center justify-center bg-secondary text-foreground">
+            {image}
+          </div>
+        )}
+        <CardHeader className="min-w-0 flex-1 gap-1 p-0">
+          <CardTitle className="text-base font-semibold leading-snug group-hover:underline underline-offset-4">
+            {title}
+          </CardTitle>
+          {description && (
+            <CardDescription className="text-sm leading-relaxed">
+              {description}
+            </CardDescription>
+          )}
+          {footerText && (
+            <p className="mt-2 text-xs text-muted-foreground">{footerText}</p>
+          )}
+        </CardHeader>
+      </Link>
+      {(actions || onRemove) && (
+        <div className="absolute top-3 right-3 flex items-center gap-2">
+          {actions}
+          {onRemove && (
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    aria-label={`Actions for ${title}`}
+                    disabled={isRemoving}
+                  />
+                }
+              >
+                <MoreVerticalIcon />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuGroup>
+                  <DropdownMenuItem
+                    variant="destructive"
+                    disabled={isRemoving}
+                    onClick={() => void onRemove()}
+                  >
+                    <Trash2Icon />
+                    {isRemoving ? "Removing..." : "Remove"}
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+        </div>
+      )}
+    </Card>
   );
 };

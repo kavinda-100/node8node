@@ -47,3 +47,32 @@ export function useCreateWorkflow() {
     }),
   );
 }
+
+export function useRemoveWorkflow() {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+
+  return useMutation(
+    trpc.workflows.remove.mutationOptions({
+      onSuccess: (data) => {
+        void queryClient.invalidateQueries({
+          queryKey: trpc.workflows.getMany.queryKey(),
+        });
+        void queryClient.invalidateQueries({
+          queryKey: trpc.workflows.getOne.queryKey(),
+        });
+        toast.add({
+          type: "success",
+          title: `${data.workflow.name} removed`,
+        });
+      },
+      onError: (error) => {
+        toast.add({
+          type: "error",
+          title: "Failed to remove workflow",
+          description: error.message,
+        });
+      },
+    }),
+  );
+}

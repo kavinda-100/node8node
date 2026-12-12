@@ -3,6 +3,7 @@
 import React from "react";
 import {
   useCreateWorkflow,
+  useRemoveWorkflow,
   useSuspenseGetManyWorkflows,
 } from "@/hooks/workflows/use-workflows";
 import {
@@ -10,6 +11,8 @@ import {
   EntityEmptyView,
   EntityErrorView,
   EntityHeader,
+  EntityItemView,
+  EntityListView,
   EntityLoadingView,
   EntityPagination,
   EntitySearch,
@@ -18,26 +21,39 @@ import { useRouter } from "next/navigation";
 import { useUpgradeModel } from "@/hooks/use-upgradeModel";
 import { useWorkflowsParam } from "@/hooks/workflows/use-workflows-param";
 import { useEntitySearch } from "@/hooks/use-entity-search";
+import type { Workflow } from "@/generated/prisma/client";
+import { WorkflowIcon } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
 
 const Workflows = () => {
   const { query } = useSuspenseGetManyWorkflows();
 
-  if (query.data.totalCount === 0) {
-    return <WorkflowsEmptyView />;
-  }
-
   return (
-    <>
-      <h1>Workflows List</h1>
-      {query.isLoading ? (
-        <p>Loading...</p>
-      ) : (
-        <p>{JSON.stringify(query.data, null, 2)}</p>
-      )}
-    </>
+    <EntityListView
+      items={query.data.workflows}
+      getKey={(workflow) => workflow.id}
+      emptyView={<WorkflowsEmptyView />}
+      renderItem={(workflow) => <WorkflowsItem workflow={workflow} />}
+    />
   );
 };
 export default Workflows;
+
+export const WorkflowsItem = ({ workflow }: { workflow: Workflow }) => {
+  const removeWorkflow = useRemoveWorkflow();
+
+  return (
+    <EntityItemView
+      href={`/workflows/${workflow.id}`}
+      title={workflow.name}
+      description={workflow.description ?? ""}
+      footerText={`Created ${formatDistanceToNow(new Date(workflow.createdAt), { addSuffix: true })} - Updated ${formatDistanceToNow(new Date(workflow.updatedAt), { addSuffix: true })}`}
+      image={<WorkflowIcon className="size-6" />}
+      onRemove={() => removeWorkflow.mutate({ workflowId: workflow.id })}
+      isRemoving={removeWorkflow.isPending}
+    />
+  );
+};
 
 const WorkflowHeader = ({ disable }: { disable?: boolean }) => {
   const createWorkflowMutation = useCreateWorkflow();
@@ -150,7 +166,7 @@ export const WorkflowsEmptyView = () => {
       <EntityEmptyView
         emptyTitle={"No workflows found"}
         emptyDescription={
-          "You have not created any workflows yet. Click the button below to create your first workflow."
+          "No workflows to be found or you haven't created any yet. Click the button below to create a workflow."
         }
         onNew={handleCreateWorkflow}
         loading={createWorkflow.isPending}
