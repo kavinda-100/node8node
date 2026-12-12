@@ -2,9 +2,11 @@ import React, { Suspense } from "react";
 import { prefetchWorkflows } from "@/app/(dashboard)/(rest)/workflows/prefetch";
 import { HydrateClient } from "@/trpc/server";
 import { ErrorBoundary } from "react-error-boundary";
-import WorkflowsList, {
+import Workflows, {
   WorkflowsContainer,
-} from "@/components/workflows/workflows-list";
+  WorkflowsErrorView,
+  WorkflowsLoadingView,
+} from "@/components/workflows/workflows";
 import { SearchParams } from "nuqs/server";
 import { workflowParamsLoader } from "@/lib/nuqs";
 
@@ -20,9 +22,9 @@ const Page = async (props: Props) => {
   return (
     <WorkflowsContainer>
       <HydrateClient>
-        <ErrorBoundary fallback={<p>Error loading workflows</p>}>
-          <Suspense fallback={<p>Loading workflows...</p>}>
-            <WorkflowsList />
+        <ErrorBoundary fallback={<WorkflowsErrorView />}>
+          <Suspense fallback={<WorkflowsLoadingView />}>
+            <Workflows />
           </Suspense>
         </ErrorBoundary>
       </HydrateClient>
