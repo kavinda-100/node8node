@@ -20,6 +20,14 @@ export function useSuspenseGetManyWorkflows() {
   };
 }
 
+export function useSuspenseGetOneWorkflow(id: string) {
+  const trpc = useTRPC();
+
+  return useSuspenseQuery(
+    trpc.workflows.getOne.queryOptions({ workflowId: id }),
+  );
+}
+
 export function useCreateWorkflow() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
