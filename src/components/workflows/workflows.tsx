@@ -7,7 +7,10 @@ import {
 } from "@/hooks/workflows/use-workflows";
 import {
   EntityContainer,
+  EntityEmptyView,
+  EntityErrorView,
   EntityHeader,
+  EntityLoadingView,
   EntityPagination,
   EntitySearch,
 } from "@/components/entity-components";
@@ -16,8 +19,13 @@ import { useUpgradeModel } from "@/hooks/use-upgradeModel";
 import { useWorkflowsParam } from "@/hooks/workflows/use-workflows-param";
 import { useEntitySearch } from "@/hooks/use-entity-search";
 
-const WorkflowsList = () => {
+const Workflows = () => {
   const { query } = useSuspenseGetManyWorkflows();
+
+  if (query.data.totalCount === 0) {
+    return <WorkflowsEmptyView />;
+  }
+
   return (
     <>
       <h1>Workflows List</h1>
@@ -29,7 +37,7 @@ const WorkflowsList = () => {
     </>
   );
 };
-export default WorkflowsList;
+export default Workflows;
 
 const WorkflowHeader = ({ disable }: { disable?: boolean }) => {
   const createWorkflowMutation = useCreateWorkflow();
@@ -104,5 +112,49 @@ export const WorkflowPagination = () => {
       totalPages={query.data.totalPages}
       onPageChange={(page) => setParams({ ...params, page })}
     />
+  );
+};
+
+export const WorkflowsLoadingView = () => {
+  return <EntityLoadingView entity={"workflows"} />;
+};
+
+export const WorkflowsErrorView = () => {
+  return (
+    <EntityErrorView
+      entity={"workflows"}
+      message={"An error occurred while fetching workflows."}
+    />
+  );
+};
+
+export const WorkflowsEmptyView = () => {
+  const createWorkflow = useCreateWorkflow();
+  const { handlerError, modal } = useUpgradeModel();
+  const router = useRouter();
+
+  const handleCreateWorkflow = () => {
+    createWorkflow.mutate(undefined, {
+      onSuccess: (data) => {
+        router.push(`/workflows/${data.workflow.id}`);
+      },
+      onError: (error) => {
+        handlerError(error);
+      },
+    });
+  };
+
+  return (
+    <>
+      {modal}
+      <EntityEmptyView
+        emptyTitle={"No workflows found"}
+        emptyDescription={
+          "You have not created any workflows yet. Click the button below to create your first workflow."
+        }
+        onNew={handleCreateWorkflow}
+        loading={createWorkflow.isPending}
+      />
+    </>
   );
 };

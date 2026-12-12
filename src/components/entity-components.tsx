@@ -1,8 +1,26 @@
+/**
+ * Reusable components for entity management, including headers, containers, search, pagination, and state views (loading, error, empty).
+ * */
+
 import React from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import Link from "next/link";
-import { PlusIcon, SearchIcon } from "lucide-react";
+import {
+  AlertTriangleIcon,
+  Loader2Icon,
+  PackageOpenIcon,
+  PlusIcon,
+  SearchIcon,
+} from "lucide-react";
 import { Input } from "@/components/ui/input";
+import {
+  Empty,
+  EmptyTitle,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyContent,
+  EmptyMedia,
+} from "@/components/ui/empty";
 
 // ----------- EntityHeader Component -----------
 type EntityHeaderProps = {
@@ -141,5 +159,96 @@ export const EntityPagination: React.FC<EntityPaginationProps> = ({
         </Button>
       </div>
     </div>
+  );
+};
+
+// ----------- StateView Components -----------
+interface EntityStateViewProps {
+  message?: string;
+}
+
+// ----------- EntityLoadingView Component -----------
+interface EntityLoadingViewProps extends EntityStateViewProps {
+  entity?: string;
+}
+export const EntityLoadingView: React.FC<EntityLoadingViewProps> = ({
+  entity = "items",
+  message,
+}) => {
+  return (
+    <div
+      className={
+        "flex justify-center items-center h-full flex-1 flex-col gap-y-4"
+      }
+    >
+      <Loader2Icon className={"size-6 animate-spin text-primary"} />
+      <p className={"text-sm text-muted-foreground"}>
+        {`Loading ${entity}...`}
+      </p>
+      {!!message && (
+        <p className={"text-sm text-muted-foreground"}>{message}</p>
+      )}
+    </div>
+  );
+};
+
+// ----------- EntityErrorView Component -----------
+interface EntityErrorViewProps extends EntityStateViewProps {
+  entity?: string;
+}
+export const EntityErrorView: React.FC<EntityErrorViewProps> = ({
+  entity = "items",
+  message,
+}) => {
+  return (
+    <div
+      className={
+        "flex justify-center items-center h-full flex-1 flex-col gap-y-4"
+      }
+    >
+      <AlertTriangleIcon className={"size-10 text-red-500"} />
+      <p className={"text-sm text-muted-foreground"}>{`Error in ${entity}`}</p>
+      {!!message && (
+        <p className={"text-sm text-muted-foreground"}>{message}</p>
+      )}
+    </div>
+  );
+};
+
+// ----------- EntityEmptyView Component -----------
+type EntityEmptyViewProps = {
+  onNew?: () => void;
+  emptyTitle?: string;
+  emptyDescription?: string;
+  loading?: boolean;
+};
+export const EntityEmptyView: React.FC<EntityEmptyViewProps> = ({
+  emptyTitle,
+  emptyDescription,
+  onNew,
+  loading,
+}) => {
+  return (
+    <Empty className={"border border-dashed"}>
+      <EmptyHeader>
+        <EmptyMedia variant={"icon"}>
+          <PackageOpenIcon className={"size-10 text-muted-foreground"} />
+        </EmptyMedia>
+        <EmptyTitle>{emptyTitle || "No items found"}</EmptyTitle>
+        {!!emptyDescription && (
+          <EmptyDescription className={"text-muted-foreground"}>
+            {emptyDescription}
+          </EmptyDescription>
+        )}
+      </EmptyHeader>
+      <EmptyContent>
+        {onNew && (
+          <Button onClick={onNew} variant={"outline"} disabled={loading}>
+            <PlusIcon data-icon="inline-start" className={"size-4"} />
+            {loading ? "Creating..." : "Create New"}
+          </Button>
+        )}
+      </EmptyContent>
+    </Empty>
   );
 };
