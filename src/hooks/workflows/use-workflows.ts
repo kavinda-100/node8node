@@ -64,6 +64,7 @@ export function useRemoveWorkflow() {
         toast.add({
           type: "success",
           title: `${data.workflow.name} removed`,
+          description: `Workflow removed successfully`,
         });
       },
       onError: (error) => {

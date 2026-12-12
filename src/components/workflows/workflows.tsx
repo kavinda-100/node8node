@@ -24,6 +24,7 @@ import { useEntitySearch } from "@/hooks/use-entity-search";
 import type { Workflow } from "@/generated/prisma/client";
 import { WorkflowIcon } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+import { toast } from "@/components/ui/toast";
 
 const Workflows = () => {
   const { query } = useSuspenseGetManyWorkflows();

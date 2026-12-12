@@ -385,6 +385,7 @@ export const EntityItemView: React.FC<EntityItemViewProps> = ({
                     variant="destructive"
                     disabled={isRemoving}
                     onClick={() => void onRemove()}
+                    className={"cursor-pointer"}
                   >
                     <Trash2Icon />
                     {isRemoving ? "Removing..." : "Remove"}
