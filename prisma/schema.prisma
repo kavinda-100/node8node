@@ -10,16 +10,16 @@ datasource db {
 // --------- Better Auth Models ---------
 
 model User {
-  id            String    @id
+  id            String     @id
   name          String
   email         String
-  emailVerified Boolean   @default(false)
+  emailVerified Boolean    @default(false)
   image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
   sessions      Session[]
   accounts      Account[]
-  workflows Workflow[]
+  workflows     Workflow[]
 
   @@unique([email])
   @@map("user")
@@ -76,15 +76,70 @@ model Verification {
 // --------- Custom Models ---------
 
 model Workflow {
-  id          String  @id @default(cuid())
+  id          String       @id @default(cuid())
   name        String
   description String?
   userId      String
-  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  nodes       Node[]
+  connections Connection[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@unique([id, userId])
   @@map("workflow")
+}
+
+enum NodeType {
+  INITIAL
+  MANUAL_TRIGGER
+  GOOGLE_FORM_TRIGGER
+  STRIPE_TRIGGER
+  HTTP_REQUEST
+  ANTHROPIC
+  GEMINI
+  OPENAI
+  DISCORD
+  SLACK
+}
+
+model Node {
+  id         String   @id @default(cuid())
+  workflowId String
+  workflow   Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  name       String
+  type       NodeType
+  position   Json
+  data       Json     @default("{}")
+
+  outputConnections Connection[] @relation("FromNode")
+  inputConnections  Connection[] @relation("ToNode")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([id, workflowId])
+  @@index([workflowId])
+  @@map("node")
+}
+
+model Connection {
+  id         String   @id @default(cuid())
+  workflowId String
+  workflow   Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+
+  fromNodeId String
+  fromNode   Node   @relation("FromNode", fields: [fromNodeId], references: [id], onDelete: Cascade)
+  toNodeId   String
+  toNode     Node   @relation("ToNode", fields: [toNodeId], references: [id], onDelete: Cascade)
+
+  fromOutput String @default("main")
+  toInput    String @default("main")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([fromNodeId, toNodeId, fromOutput, toInput])
+  @@map("connection")
 }

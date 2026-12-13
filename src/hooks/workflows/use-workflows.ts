@@ -20,6 +20,14 @@ export function useSuspenseGetManyWorkflows() {
   };
 }
 
+export function useSuspenseGetOneWorkflow(id: string) {
+  const trpc = useTRPC();
+
+  return useSuspenseQuery(
+    trpc.workflows.getOne.queryOptions({ workflowId: id }),
+  );
+}
+
 export function useCreateWorkflow() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -73,6 +81,25 @@ export function useRemoveWorkflow() {
           title: "Failed to remove workflow",
           description: error.message,
         });
+      },
+    }),
+  );
+}
+
+export function useUpdateWorkflow() {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+
+  return useMutation(
+    trpc.workflows.update.mutationOptions({
+      onSuccess: (data) => {
+        void queryClient.invalidateQueries({
+          queryKey: trpc.workflows.getMany.queryKey(),
+        });
+        void queryClient.invalidateQueries({
+          queryKey: trpc.workflows.getOne.queryKey(),
+        });
+        toast.add({ type: "success", title: `${data.workflow.name} updated` });
       },
     }),
   );

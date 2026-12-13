@@ -24,7 +24,7 @@ import { useEntitySearch } from "@/hooks/use-entity-search";
 import type { Workflow } from "@/generated/prisma/client";
 import { WorkflowIcon } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
-import { toast } from "@/components/ui/toast";
+import { EditWorkflowDialog } from "@/components/workflows/edit-workflow-dialog";
 
 const Workflows = () => {
   const { query } = useSuspenseGetManyWorkflows();
@@ -42,17 +42,26 @@ export default Workflows;
 
 export const WorkflowsItem = ({ workflow }: { workflow: Workflow }) => {
   const removeWorkflow = useRemoveWorkflow();
+  const [editOpen, setEditOpen] = React.useState(false);
 
   return (
-    <EntityItemView
-      href={`/workflows/${workflow.id}`}
-      title={workflow.name}
-      description={workflow.description ?? ""}
-      footerText={`Created ${formatDistanceToNow(new Date(workflow.createdAt), { addSuffix: true })} - Updated ${formatDistanceToNow(new Date(workflow.updatedAt), { addSuffix: true })}`}
-      image={<WorkflowIcon className="size-6" />}
-      onRemove={() => removeWorkflow.mutate({ workflowId: workflow.id })}
-      isRemoving={removeWorkflow.isPending}
-    />
+    <>
+      <EntityItemView
+        href={`/workflows/${workflow.id}`}
+        title={workflow.name}
+        description={workflow.description ?? ""}
+        footerText={`Created ${formatDistanceToNow(new Date(workflow.createdAt), { addSuffix: true })} - Updated ${formatDistanceToNow(new Date(workflow.updatedAt), { addSuffix: true })}`}
+        image={<WorkflowIcon className="size-6" />}
+        onEdit={() => setEditOpen(true)}
+        onRemove={() => removeWorkflow.mutate({ workflowId: workflow.id })}
+        isRemoving={removeWorkflow.isPending}
+      />
+      <EditWorkflowDialog
+        workflow={workflow}
+        open={editOpen}
+        onOpenChange={setEditOpen}
+      />
+    </>
   );
 };
 

@@ -1,6 +1,9 @@
+@layer theme, base, xyflow, components, utilities;
+
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import '@xyflow/react/xy-theme.css';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -127,7 +130,24 @@
   }
 }
 
-/* React Flow node selection styles */
-.react-flow__node.selected #base-node {
-  @apply ring-3 ring-muted-foreground/25 shadow-lg;
+/* Keep React Flow nodes consistent with the application theme. */
+.react-flow {
+    --xy-theme-selected: var(--border);
+    --xy-node-border-radius: 0px;
+}
+
+.react-flow__node-INITIAL,
+.react-flow__node-INITIAL.selectable:hover,
+.react-flow__node-INITIAL.draggable:hover,
+.react-flow__node-INITIAL.selectable.selected,
+.react-flow__node-INITIAL.selectable:focus {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.react-flow__node-INITIAL:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
 }
