@@ -130,7 +130,8 @@
   }
 }
 
-/* React Flow node selection styles */
-.react-flow__node.selected #base-node {
-  @apply ring-3 ring-muted-foreground/25 shadow-lg;
+/* Keep React Flow nodes consistent with the application theme. */
+.react-flow {
+    --xy-theme-selected: var(--border);
+    --xy-node-border-radius: 0px;
 }

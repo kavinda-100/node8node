@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, type ChangeEventHandler } from "react";
+import { useCallback } from "react";
 import {
   ReactFlow,
   addEdge,
@@ -9,69 +9,71 @@ import {
   MiniMap,
   Background,
   Controls,
-  Panel,
-  Position,
   type Node,
   type Edge,
-  type ColorMode,
   type OnConnect,
 } from "@xyflow/react";
 import { useTheme } from "next-themes";
+import { nodeComponents } from "@/components/nodes/node-components";
 
-const nodeDefaults = {
-  sourcePosition: Position.Right,
-  targetPosition: Position.Left,
+// const nodeDefaults = {
+//   sourcePosition: Position.Right,
+//   targetPosition: Position.Left,
+// };
+//
+// const initialNodes: Node[] = [
+//   {
+//     id: "A",
+//     type: "input",
+//     position: { x: 0, y: 150 },
+//     data: { label: "A" },
+//     ...nodeDefaults,
+//   },
+//   {
+//     id: "B",
+//     position: { x: 250, y: 0 },
+//     data: { label: "B" },
+//     ...nodeDefaults,
+//   },
+//   {
+//     id: "C",
+//     position: { x: 250, y: 150 },
+//     data: { label: "C" },
+//     ...nodeDefaults,
+//   },
+//   {
+//     id: "D",
+//     position: { x: 250, y: 300 },
+//     data: { label: "D" },
+//     ...nodeDefaults,
+//   },
+// ];
+//
+// const initialEdges: Edge[] = [
+//   {
+//     id: "A-B",
+//     source: "A",
+//     target: "B",
+//   },
+//   {
+//     id: "A-C",
+//     source: "A",
+//     target: "C",
+//   },
+//   {
+//     id: "A-D",
+//     source: "A",
+//     target: "D",
+//   },
+// ];
+
+type EditorProps = {
+  initialNodes: Node[];
+  initialEdges: Edge[];
 };
 
-const initialNodes: Node[] = [
-  {
-    id: "A",
-    type: "input",
-    position: { x: 0, y: 150 },
-    data: { label: "A" },
-    ...nodeDefaults,
-  },
-  {
-    id: "B",
-    position: { x: 250, y: 0 },
-    data: { label: "B" },
-    ...nodeDefaults,
-  },
-  {
-    id: "C",
-    position: { x: 250, y: 150 },
-    data: { label: "C" },
-    ...nodeDefaults,
-  },
-  {
-    id: "D",
-    position: { x: 250, y: 300 },
-    data: { label: "D" },
-    ...nodeDefaults,
-  },
-];
-
-const initialEdges: Edge[] = [
-  {
-    id: "A-B",
-    source: "A",
-    target: "B",
-  },
-  {
-    id: "A-C",
-    source: "A",
-    target: "C",
-  },
-  {
-    id: "A-D",
-    source: "A",
-    target: "D",
-  },
-];
-
-const Editor = () => {
-  const { theme, setTheme } = useTheme();
-  const [colorMode, setColorMode] = useState<ColorMode>(theme as ColorMode);
+const Editor = ({ initialEdges, initialNodes }: EditorProps) => {
+  const { resolvedTheme } = useTheme();
   const [nodes, , onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
 
@@ -80,11 +82,6 @@ const Editor = () => {
     [setEdges],
   );
 
-  const onChange: ChangeEventHandler<HTMLSelectElement> = (evt) => {
-    setColorMode(evt.target.value as ColorMode);
-    setTheme(evt.target.value as ColorMode);
-  };
-
   return (
     <ReactFlow
       nodes={nodes}
@@ -92,24 +89,16 @@ const Editor = () => {
       onNodesChange={onNodesChange}
       onEdgesChange={onEdgesChange}
       onConnect={onConnect}
+      nodeTypes={nodeComponents}
       fitView
-      forceColorMode={colorMode}
+      forceColorMode={resolvedTheme === "dark" ? "dark" : "light"}
+      // proOptions={{
+      //   hideAttribution: true,
+      // }}
     >
       <MiniMap />
       <Background />
       <Controls />
-
-      <Panel position="top-right">
-        <select
-          className="xy-theme__select"
-          onChange={onChange}
-          data-testid="colormode-select"
-        >
-          <option value="dark">dark</option>
-          <option value="light">light</option>
-          <option value="system">system</option>
-        </select>
-      </Panel>
     </ReactFlow>
   );
 };

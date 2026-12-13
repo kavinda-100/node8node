@@ -10,7 +10,7 @@ import WorkflowEditorHeader from "@/components/workflows/workflow-editor-header"
 import Editor from "@/components/workflows/editor";
 
 const WorkflowEditor = ({ workflowId }: { workflowId: string }) => {
-  const workflow = useSuspenseGetOneWorkflow(workflowId);
+  const { data: workflow } = useSuspenseGetOneWorkflow(workflowId);
   return (
     <>
       <WorkflowEditorHeader
@@ -19,8 +19,10 @@ const WorkflowEditor = ({ workflowId }: { workflowId: string }) => {
         onSave={() => {}}
         saving={false}
       />
-      <div>{JSON.stringify(workflow.data.workflow, null, 2)}</div>
-      <Editor />
+      <Editor
+        initialNodes={workflow.data.nodes}
+        initialEdges={workflow.data.edges}
+      />
     </>
   );
 };
