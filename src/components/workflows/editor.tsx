@@ -12,9 +12,11 @@ import {
   type Node,
   type Edge,
   type OnConnect,
+  Panel,
 } from "@xyflow/react";
 import { useTheme } from "next-themes";
 import { nodeComponents } from "@/components/nodes/node-components";
+import { AddEditorNodeButton } from "@/components/workflows/add-editor-node-button";
 
 // const nodeDefaults = {
 //   sourcePosition: Position.Right,
@@ -99,6 +101,9 @@ const Editor = ({ initialEdges, initialNodes }: EditorProps) => {
       <MiniMap />
       <Background />
       <Controls />
+      <Panel position={"top-right"}>
+        <AddEditorNodeButton />
+      </Panel>
     </ReactFlow>
   );
 };

@@ -15,8 +15,7 @@ export const PlaceholderNode = forwardRef<HTMLDivElement, PlaceholderNodeProps>(
     return (
       <BaseNode
         ref={ref}
-        className="flex p-4 h-auto w-auto cursor-pointer items-center justify-center border-dashed border-gray-400 bg-card text-center
-        text-gray-400 shadow-none hover:border-gray-500 hover:bg-gray-50 dark:hover:bg-black"
+        className="flex size-14 cursor-pointer items-center justify-center rounded-md border-dashed border-muted-foreground/60 bg-card text-muted-foreground shadow-none hover:border-muted-foreground hover:bg-accent"
         onClick={onClick}
       >
         {children}
