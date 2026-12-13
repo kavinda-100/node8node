@@ -7,6 +7,7 @@ import {
   EntityLoadingView,
 } from "@/components/entity-components";
 import WorkflowEditorHeader from "@/components/workflows/workflow-editor-header";
+import Editor from "@/components/workflows/editor";
 
 const WorkflowEditor = ({ workflowId }: { workflowId: string }) => {
   const workflow = useSuspenseGetOneWorkflow(workflowId);
@@ -19,6 +20,7 @@ const WorkflowEditor = ({ workflowId }: { workflowId: string }) => {
         saving={false}
       />
       <div>{JSON.stringify(workflow.data.workflow, null, 2)}</div>
+      <Editor />
     </>
   );
 };
