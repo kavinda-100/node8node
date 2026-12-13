@@ -10,6 +10,7 @@ import {
   Loader2Icon,
   MoreVerticalIcon,
   PackageOpenIcon,
+  PencilIcon,
   PlusIcon,
   SearchIcon,
   Trash2Icon,
@@ -297,7 +298,7 @@ export const EntityListView = <T,>({
   }
 
   return (
-    <div className={cn("flex flex-col gap-3", className)}>
+    <div className={cn("flex min-w-0 flex-col gap-3", className)}>
       {items.map((item, index) => (
         <React.Fragment key={getKey ? getKey(item, index) : index}>
           {renderItem(item, index)}
@@ -315,6 +316,7 @@ interface EntityItemViewProps {
   footerText?: string;
   image?: React.ReactNode;
   actions?: React.ReactNode;
+  onEdit?: () => void;
   onRemove?: () => void | Promise<void>;
   isRemoving?: boolean;
   className?: string;
@@ -326,6 +328,7 @@ export const EntityItemView: React.FC<EntityItemViewProps> = ({
   footerText,
   image,
   actions,
+  onEdit,
   onRemove,
   isRemoving,
   className,
@@ -333,8 +336,8 @@ export const EntityItemView: React.FC<EntityItemViewProps> = ({
   return (
     <Card
       className={cn(
-        "relative gap-0 border border-dashed border-transparent p-0 ring-0 hover:border-border focus-within:ring-1 focus-within:ring-ring",
-        isRemoving && "opacity-50",
+        "relative min-w-0 gap-0 border border-dashed border-transparent p-0 ring-0 hover:border-border focus-within:ring-1 focus-within:ring-ring",
+        isRemoving && "opacity-50 cursor-not-allowed",
         className,
       )}
     >
@@ -348,24 +351,26 @@ export const EntityItemView: React.FC<EntityItemViewProps> = ({
             {image}
           </div>
         )}
-        <CardHeader className="min-w-0 flex-1 gap-1 p-0">
-          <CardTitle className="text-base font-semibold leading-snug group-hover:underline underline-offset-4">
+        <CardHeader className="min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-1 p-0">
+          <CardTitle className="truncate text-base font-semibold leading-snug group-hover:underline underline-offset-4">
             {title}
           </CardTitle>
           {description && (
-            <CardDescription className="text-sm leading-relaxed">
+            <CardDescription className="truncate text-sm leading-relaxed">
               {description}
             </CardDescription>
           )}
           {footerText && (
-            <p className="mt-2 text-xs text-muted-foreground">{footerText}</p>
+            <p className="mt-2 text-xs break-words text-muted-foreground">
+              {footerText}
+            </p>
           )}
         </CardHeader>
       </Link>
-      {(actions || onRemove) && (
+      {(actions || onEdit || onRemove) && (
         <div className="absolute top-3 right-3 flex items-center gap-2">
           {actions}
-          {onRemove && (
+          {(onEdit || onRemove) && (
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={
@@ -381,15 +386,26 @@ export const EntityItemView: React.FC<EntityItemViewProps> = ({
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuGroup>
-                  <DropdownMenuItem
-                    variant="destructive"
-                    disabled={isRemoving}
-                    onClick={() => void onRemove()}
-                    className={"cursor-pointer"}
-                  >
-                    <Trash2Icon />
-                    {isRemoving ? "Removing..." : "Remove"}
-                  </DropdownMenuItem>
+                  {onEdit && (
+                    <DropdownMenuItem
+                      onClick={onEdit}
+                      className="cursor-pointer"
+                    >
+                      <PencilIcon />
+                      Edit
+                    </DropdownMenuItem>
+                  )}
+                  {onRemove && (
+                    <DropdownMenuItem
+                      variant="destructive"
+                      disabled={isRemoving}
+                      onClick={() => void onRemove()}
+                      className={"cursor-pointer"}
+                    >
+                      <Trash2Icon />
+                      {isRemoving ? "Removing..." : "Remove"}
+                    </DropdownMenuItem>
+                  )}
                 </DropdownMenuGroup>
               </DropdownMenuContent>
             </DropdownMenu>

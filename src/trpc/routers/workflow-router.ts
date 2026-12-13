@@ -8,6 +8,8 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { faker } from "@faker-js/faker";
 import { PAGINATION } from "@/configs/constants";
+import { NodeType } from "@/generated/prisma/enums";
+import { Node, Edge } from "@xyflow/react";
 
 export const workflowRouter = createTRPCRouter({
   create: premiumProcedure.mutation(async ({ ctx }) => {
@@ -19,6 +21,14 @@ export const workflowRouter = createTRPCRouter({
           name: `New Workflow ${faker.lorem.slug({ min: 1, max: 2 })}`,
           description: faker.lorem.words({ min: 4, max: 5 }),
           userId: ctx.auth.user.id,
+          nodes: {
+            create: {
+              name: NodeType.INITIAL,
+              type: NodeType.INITIAL,
+              position: { x: 0, y: 0 },
+              data: {},
+            },
+          },
         },
       });
 
@@ -112,6 +122,10 @@ export const workflowRouter = createTRPCRouter({
             id: input.workflowId,
             userId: ctx.auth.user.id,
           },
+          include: {
+            nodes: true,
+            connections: true,
+          },
         });
       } catch (error) {
         console.error({ message: "Failed to retrieve workflows", error });
@@ -128,10 +142,31 @@ export const workflowRouter = createTRPCRouter({
         });
       }
 
+      // Convert the nodes to the format expected by React Flow
+      const nodes: Node[] = workflow.nodes.map((node) => ({
+        id: node.id,
+        type: node.type,
+        position: node.position as { x: number; y: number },
+        data: (node.data as Record<string, unknown>) || {},
+      }));
+      // Convert the connections to the format expected by React Flow
+      const edges: Edge[] = workflow.connections.map((connection) => ({
+        id: connection.id,
+        source: connection.fromNodeId,
+        target: connection.toNodeId,
+        sourceHandle: connection.fromOutput,
+        targetHandle: connection.toInput,
+      }));
+
+      const workflowWithNodesAndEdges = {
+        workflow,
+        nodes,
+        edges,
+      };
       return {
         success: true,
         message: "Workflow retrieved successfully",
-        workflow,
+        data: workflowWithNodesAndEdges,
       };
     }),
   getMany: protectedProcedure
