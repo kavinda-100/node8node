@@ -13,11 +13,7 @@ export type PlaceholderNodeProps = Partial<NodeProps> & {
 export const PlaceholderNode = forwardRef<HTMLDivElement, PlaceholderNodeProps>(
   ({ children, onClick }, ref) => {
     return (
-      <BaseNode
-        ref={ref}
-        className="flex size-14 cursor-pointer items-center justify-center rounded-md border-dashed border-muted-foreground/60 bg-card text-muted-foreground shadow-none hover:border-muted-foreground hover:bg-accent"
-        onClick={onClick}
-      >
+      <BaseNode ref={ref} className="cursor-pointer" onClick={onClick}>
         {children}
         <Handle
           type="target"

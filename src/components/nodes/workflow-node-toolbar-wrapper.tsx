@@ -12,14 +12,14 @@ interface WorkflowNodeProps {
   description?: string;
 }
 
-const WorkflowNode = ({
+const WorkflowNodeToolbarWrapper: React.FC<WorkflowNodeProps> = ({
   children,
   showToolbar = true,
   onDelete,
   onSettings,
   name,
   description,
-}: WorkflowNodeProps) => {
+}) => {
   return (
     <>
       {showToolbar && (
@@ -37,9 +37,9 @@ const WorkflowNode = ({
         <NodeToolbar
           position={Position.Bottom}
           isVisible={true}
-          className={"max-w-50 text-center"}
+          className={"pointer-events-none max-w-50 text-center"}
         >
-          <p className={"font-sm"}>{name}</p>
+          <p className={"text-sm font-normal"}>{name}</p>
           {!!description && (
             <p className={"text-xs truncate text-muted-foreground"}>
               {description}
@@ -50,4 +50,4 @@ const WorkflowNode = ({
     </>
   );
 };
-export default WorkflowNode;
+export default WorkflowNodeToolbarWrapper;
