@@ -10,8 +10,55 @@ import { faker } from "@faker-js/faker";
 import { PAGINATION } from "@/configs/constants";
 import { NodeType } from "@/generated/prisma/enums";
 import { Node, Edge } from "@xyflow/react";
+import { inngest } from "@/inngest/client";
+import { EXECUTE_WORKFLOW_EVENT_ID } from "@/inngest/functions/workflows";
 
 export const workflowRouter = createTRPCRouter({
+  execute: premiumProcedure
+    .input(
+      z.object({
+        workflowId: z.string().min(1),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      let workflow;
+
+      try {
+        workflow = await db.workflow.findUnique({
+          where: {
+            id: input.workflowId,
+            userId: ctx.auth.user.id,
+          },
+        });
+      } catch (error) {
+        console.error({ message: "Failed to execute workflow", error });
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to execute workflow",
+        });
+      }
+
+      if (!workflow) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Workflow not found",
+        });
+      }
+
+      await inngest.send({
+        name: EXECUTE_WORKFLOW_EVENT_ID,
+        data: {
+          workflowId: input.workflowId,
+          userId: ctx.auth.user.id,
+        },
+      });
+
+      return {
+        success: true,
+        message: "Workflow execution started successfully",
+        workflow,
+      };
+    }),
   create: premiumProcedure.mutation(async ({ ctx }) => {
     try {
       // Create a new workflows with default values

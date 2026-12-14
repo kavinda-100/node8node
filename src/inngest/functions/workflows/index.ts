@@ -1,0 +1,66 @@
+import { inngest } from "@/inngest/client";
+import { NonRetriableError } from "inngest";
+import { db } from "@/lib/prisma";
+import { topologicalSort } from "@/inngest/utils";
+import { getExecutor } from "@/inngest/executors/executor-registry";
+import { WorkflowContext } from "@/inngest/types";
+
+export const EXECUTE_WORKFLOW_EVENT_ID = "app/workflow.execute";
+
+export const executeWorkflow = inngest.createFunction(
+  {
+    id: "execute-workflow",
+    triggers: { event: EXECUTE_WORKFLOW_EVENT_ID },
+  },
+  async ({ event, step }) => {
+    const workflowId = event.data.workflowId;
+    const userId = event.data.userId;
+
+    if (!workflowId || !userId) {
+      throw new NonRetriableError("Missing workflowId or userId in event data");
+    }
+
+    const sortedNodes = await step.run("prepare-workflows", async () => {
+      let workflow;
+      try {
+        workflow = await db.workflow.findUnique({
+          where: { id: workflowId, userId: userId },
+          include: {
+            nodes: true,
+            connections: true,
+          },
+        });
+      } catch (error) {
+        throw new NonRetriableError(
+          `Error occurred while preparing workflows: ${JSON.stringify(error)}`,
+        );
+      }
+
+      if (!workflow) {
+        throw new NonRetriableError(`Workflow with ID ${workflowId} not found`);
+      }
+
+      return topologicalSort(workflow.nodes, workflow.connections);
+    });
+
+    let context: WorkflowContext = event.data.initialContext || {};
+
+    for (const node of sortedNodes) {
+      const executor = getExecutor(node.type);
+      context = await executor({
+        data: node.data as Record<string, any>,
+        nodeId: node.id,
+        context,
+        userId,
+        workflowId,
+        step,
+      });
+    }
+
+    return {
+      workflowId,
+      userId,
+      result: context,
+    };
+  },
+);
