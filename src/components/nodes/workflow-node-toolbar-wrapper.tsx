@@ -12,14 +12,14 @@ interface WorkflowNodeProps {
   description?: string;
 }
 
-const WorkflowNode = ({
+const WorkflowNodeToolbarWrapper: React.FC<WorkflowNodeProps> = ({
   children,
   showToolbar = true,
   onDelete,
   onSettings,
   name,
   description,
-}: WorkflowNodeProps) => {
+}) => {
   return (
     <>
       {showToolbar && (
@@ -50,4 +50,4 @@ const WorkflowNode = ({
     </>
   );
 };
-export default WorkflowNode;
+export default WorkflowNodeToolbarWrapper;
