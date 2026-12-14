@@ -100,6 +100,9 @@ const Editor = ({ initialEdges, initialNodes }: EditorProps) => {
       // proOptions={{
       //   hideAttribution: true,
       // }}
+      snapGrid={[10, 10]}
+      snapToGrid={true}
+      panOnScroll={true}
     >
       <MiniMap />
       <Background />
