@@ -118,10 +118,20 @@ const NodeSelector: React.FC<NodeSelectorProps> = ({ children }) => {
         const centerX = window.innerWidth / 2;
         const centerY = window.innerHeight / 2;
 
-        const flowPosition = screenToFlowPosition({
-          x: centerX + (Math.random() - 0.5) * 200,
-          y: centerY + (Math.random() - 0.5) * 200,
-        });
+        const flowPosition = screenToFlowPosition({ x: centerX, y: centerY });
+        const existingNodes = nodes.filter(
+          (node) => node.type !== NodeType.INITIAL,
+        );
+
+        while (
+          existingNodes.some(
+            (node) =>
+              Math.abs(node.position.x - flowPosition.x) < 50 &&
+              Math.abs(node.position.y - flowPosition.y) < 50,
+          )
+        ) {
+          flowPosition.x += 150;
+        }
 
         const newNode = {
           id: createId(),
