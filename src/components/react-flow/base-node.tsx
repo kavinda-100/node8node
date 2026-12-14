@@ -11,8 +11,9 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
   ({ className, status, ...props }, ref) => (
     <div
       ref={ref}
+      data-slot="base-node"
       className={cn(
-        "relative rounded-none border border-muted-foreground bg-card text-card-foreground hover:bg-accent",
+        "relative flex size-14 items-center justify-center rounded-md border border-dashed border-muted-foreground/60 bg-card text-muted-foreground shadow-none hover:border-muted-foreground hover:bg-accent",
         className,
       )}
       tabIndex={0}

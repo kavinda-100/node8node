@@ -107,6 +107,99 @@ export const workflowRouter = createTRPCRouter({
         });
       }
     }),
+  updateCanvas: premiumProcedure
+    .input(
+      z.object({
+        workflowId: z.string().min(1),
+        nodes: z.array(
+          z.object({
+            id: z.string(),
+            type: z.string().nullish(),
+            position: z.object({ x: z.number(), y: z.number() }),
+            data: z.record(z.string(), z.any()).optional(),
+          }),
+        ),
+        edges: z.array(
+          z.object({
+            source: z.string(),
+            target: z.string(),
+            sourceHandle: z.string().nullish(),
+            targetHandle: z.string().nullish(),
+          }),
+        ),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      let workflowExists;
+
+      try {
+        workflowExists = await db.workflow.findUnique({
+          where: {
+            id: input.workflowId,
+            userId: ctx.auth.user.id,
+          },
+        });
+      } catch (error) {
+        console.error({ message: "Failed to update workflow canvas", error });
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to update workflow canvas",
+        });
+      }
+
+      if (!workflowExists) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Workflow not found",
+        });
+      }
+
+      try {
+        return await db.$transaction(async (tx) => {
+          // Delete existing nodes and connections (cascade deletes connections)
+          await tx.node.deleteMany({
+            where: { workflowId: input.workflowId },
+          });
+
+          // Create nodes
+          await tx.node.createMany({
+            data: input.nodes.map((node) => ({
+              id: node.id,
+              workflowId: input.workflowId,
+              name: node.type || "unknown",
+              type: node.type as NodeType,
+              position: node.position,
+              data: node.data || {},
+            })),
+          });
+
+          // Create connections
+          await tx.connection.createMany({
+            data: input.edges.map((edge) => ({
+              workflowId: input.workflowId,
+              fromNodeId: edge.source,
+              toNodeId: edge.target,
+              fromOutput: edge.sourceHandle || "main",
+              toInput: edge.targetHandle || "main",
+            })),
+          });
+
+          // Update workflow's updateAt timestamp
+          await tx.workflow.update({
+            where: { id: input.workflowId },
+            data: { updatedAt: new Date() },
+          });
+
+          return workflowExists;
+        });
+      } catch (error) {
+        console.error({ message: "Failed to update workflow canvas", error });
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to update workflow canvas",
+        });
+      }
+    }),
   getOne: protectedProcedure
     .input(
       z.object({

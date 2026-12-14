@@ -101,6 +101,39 @@ export function useUpdateWorkflow() {
         });
         toast.add({ type: "success", title: `${data.workflow.name} updated` });
       },
+      onError: (error) => {
+        toast.add({
+          type: "error",
+          title: "Failed to update workflow",
+          description: error.message,
+        });
+      },
+    }),
+  );
+}
+
+export function useUpdateWorkflowCanvas() {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+
+  return useMutation(
+    trpc.workflows.updateCanvas.mutationOptions({
+      onSuccess: (data) => {
+        void queryClient.invalidateQueries({
+          queryKey: trpc.workflows.getMany.queryKey(),
+        });
+        void queryClient.invalidateQueries({
+          queryKey: trpc.workflows.getOne.queryKey(),
+        });
+        toast.add({ type: "success", title: `${data.name} canvas updated` });
+      },
+      onError: (error) => {
+        toast.add({
+          type: "error",
+          title: "Failed to update workflow canvas",
+          description: error.message,
+        });
+      },
     }),
   );
 }

@@ -136,18 +136,18 @@
     --xy-node-border-radius: 0px;
 }
 
-.react-flow__node-INITIAL,
-.react-flow__node-INITIAL.selectable:hover,
-.react-flow__node-INITIAL.draggable:hover,
-.react-flow__node-INITIAL.selectable.selected,
-.react-flow__node-INITIAL.selectable:focus {
+.react-flow__node:has([data-slot="base-node"]),
+.react-flow__node.selectable:hover:has([data-slot="base-node"]),
+.react-flow__node.draggable:hover:has([data-slot="base-node"]),
+.react-flow__node.selectable.selected:has([data-slot="base-node"]),
+.react-flow__node.selectable:focus:has([data-slot="base-node"]) {
   padding: 0;
   border: 0;
   background: transparent;
   box-shadow: none;
 }
 
-.react-flow__node-INITIAL:focus-visible {
+.react-flow__node:has([data-slot="base-node"]):focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 3px;
 }
