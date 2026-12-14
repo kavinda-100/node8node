@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback } from "react";
+import React from "react";
 import {
   ReactFlow,
   addEdge,
@@ -18,6 +18,8 @@ import { useTheme } from "next-themes";
 import { nodeComponents } from "@/components/nodes/node-components";
 import { AddEditorNodeButton } from "@/components/workflows/add-editor-node-button";
 import { useEditorCanvasStateStore } from "@/store/workflows/use-editor-canvas-state";
+import { NodeType } from "@/generated/prisma/enums";
+import ExecuteWorkflowButton from "@/components/workflows/execute-workflow-button";
 
 // const nodeDefaults = {
 //   sourcePosition: Position.Right,
@@ -73,18 +75,27 @@ import { useEditorCanvasStateStore } from "@/store/workflows/use-editor-canvas-s
 type EditorProps = {
   initialNodes: Node[];
   initialEdges: Edge[];
+  workflowId: string;
 };
 
-const Editor = ({ initialEdges, initialNodes }: EditorProps) => {
+const Editor: React.FC<EditorProps> = ({
+  initialEdges,
+  initialNodes,
+  workflowId,
+}) => {
   const { resolvedTheme } = useTheme();
   const [nodes, , onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
   const { setReactFlowInstance } = useEditorCanvasStateStore();
 
-  const onConnect: OnConnect = useCallback(
+  const onConnect: OnConnect = React.useCallback(
     (params) => setEdges((eds) => addEdge(params, eds)),
     [setEdges],
   );
+
+  const hasManualTrigger = React.useMemo(() => {
+    return nodes.some((node) => node.type === NodeType.MANUAL_TRIGGER);
+  }, [nodes]);
 
   return (
     <ReactFlow
@@ -110,6 +121,12 @@ const Editor = ({ initialEdges, initialNodes }: EditorProps) => {
       <Panel position={"top-right"}>
         <AddEditorNodeButton />
       </Panel>
+
+      {hasManualTrigger && (
+        <Panel position={"bottom-center"}>
+          <ExecuteWorkflowButton workflowId={workflowId} />
+        </Panel>
+      )}
     </ReactFlow>
   );
 };

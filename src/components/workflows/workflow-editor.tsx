@@ -35,13 +35,14 @@ const WorkflowEditor = ({ workflowId }: { workflowId: string }) => {
     <>
       <WorkflowEditorHeader
         workflowName={workflow.data.workflow.name}
-        workflowId={workflow.data.workflow.id}
+        workflowId={workflowId}
         onSave={handleSaveCanvas}
         saving={updateCanvasMutation.isPending}
       />
       <Editor
         initialNodes={workflow.data.nodes}
         initialEdges={workflow.data.edges}
+        workflowId={workflowId}
       />
     </>
   );
