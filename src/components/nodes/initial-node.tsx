@@ -5,7 +5,7 @@ import { NodeProps } from "@xyflow/react";
 import { PlaceholderNode } from "@/components/react-flow/placeholder-node";
 import { PlusIcon } from "lucide-react";
 import WorkflowNodeToolbarWrapper from "@/components/nodes/workflow-node-toolbar-wrapper";
-import { useOpenNodeSelectorStore } from "@/store/workflows/use-open-node-selector";
+import { useOpenNodeSelectorStore } from "@/store/workflows/use-open-node-selector-state";
 
 export const InitialNode = React.memo((props: NodeProps) => {
   const { setOpen } = useOpenNodeSelectorStore();

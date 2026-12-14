@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/sheet";
 import Image from "next/image";
 import { Separator } from "@/components/ui/separator";
-import { useOpenNodeSelectorStore } from "@/store/workflows/use-open-node-selector";
+import { useOpenNodeSelectorStore } from "@/store/workflows/use-open-node-selector-state";
 import { useReactFlow } from "@xyflow/react";
 import { toast } from "@/components/ui/toast";
 import { createId } from "@paralleldrive/cuid2";

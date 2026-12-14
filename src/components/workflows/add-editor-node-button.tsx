@@ -4,7 +4,7 @@ import React from "react";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "lucide-react";
 import NodeSelector from "@/components/workflows/node-selector";
-import { useOpenNodeSelectorStore } from "@/store/workflows/use-open-node-selector";
+import { useOpenNodeSelectorStore } from "@/store/workflows/use-open-node-selector-state";
 
 export const AddEditorNodeButton = React.memo(() => {
   const { setOpen } = useOpenNodeSelectorStore();
