@@ -3,6 +3,7 @@ import { NonRetriableError } from "inngest";
 import axios from "axios";
 
 type HttpRequestData = {
+  variableName?: string;
   endpoint?: string;
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   headers?: Record<string, string>;
@@ -16,6 +17,12 @@ export const httpRequestExecutor: NodeExecutor<HttpRequestData> = async ({
   data,
 }) => {
   return step.run("http-request", async () => {
+    if (!data.variableName) {
+      throw new NonRetriableError(
+        `Missing variableName in HTTP request node data for node ${nodeId}`,
+      );
+    }
+
     if (!data.endpoint || !data.method) {
       throw new NonRetriableError(
         `Missing endpoint or method in HTTP request node data for node ${nodeId}`,
@@ -34,10 +41,12 @@ export const httpRequestExecutor: NodeExecutor<HttpRequestData> = async ({
 
       return {
         ...context,
-        httpResponse: {
-          status: response.status,
-          statusText: response.statusText,
-          data: response.data,
+        [data.variableName]: {
+          httpResponse: {
+            status: response.status,
+            statusText: response.statusText,
+            data: response.data,
+          },
         },
       };
     } catch (error) {
