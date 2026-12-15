@@ -1,6 +1,7 @@
 import type { NodeExecutor } from "@/inngest/types";
 import { NonRetriableError } from "inngest";
 import axios from "axios";
+import Handlebars from "handlebars";
 
 type HttpRequestData = {
   variableName?: string;
@@ -9,6 +10,11 @@ type HttpRequestData = {
   headers?: Record<string, string>;
   body?: string;
 };
+
+Handlebars.registerHelper("json", (ctx) => {
+  const stringify = JSON.stringify(ctx, null, 2);
+  return new Handlebars.SafeString(stringify);
+});
 
 export const httpRequestExecutor: NodeExecutor<HttpRequestData> = async ({
   nodeId,
@@ -30,12 +36,17 @@ export const httpRequestExecutor: NodeExecutor<HttpRequestData> = async ({
     }
 
     try {
+      // console.log({ endpoint: Handlebars.compile(data.endpoint)(context) });
+      const resolvedBody = Handlebars.compile(data.body || "{}")(context);
+      JSON.parse(resolvedBody); // Validate that the resolved body is valid JSON
+      // console.log({ body: resolvedBody });
+
       const response = await axios.request({
-        url: data.endpoint,
+        url: Handlebars.compile(data.endpoint)(context),
         method: data.method,
         headers: data.headers,
         data: ["POST", "PUT", "PATCH", "DELETE"].includes(data.method)
-          ? data.body
+          ? resolvedBody
           : undefined,
       });
 
