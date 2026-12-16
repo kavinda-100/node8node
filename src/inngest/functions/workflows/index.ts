@@ -14,11 +14,16 @@ export const executeWorkflow = inngest.createFunction(
     triggers: { event: EXECUTE_WORKFLOW_EVENT_ID },
   },
   async ({ event, step }) => {
-    const workflowId = event.data.workflowId;
-    const userId = event.data.userId;
+    const workflowId: string = event.data.workflowId;
+    const userId: string = event.data.userId;
+    const executionId: string = event.data.executionId;
 
     if (!workflowId || !userId) {
       throw new NonRetriableError("Missing workflowId or userId in event data");
+    }
+
+    if (!executionId) {
+      throw new NonRetriableError("Missing executionId in event data");
     }
 
     const sortedNodes = await step.run("prepare-workflows", async () => {
@@ -45,7 +50,7 @@ export const executeWorkflow = inngest.createFunction(
     });
 
     let context: WorkflowContext = event.data.initialContext || {};
-    const executionId = event.data.executionId || event.id;
+    // const executionId = event.data.executionId || event.id;
     const channel = workflowChannel({ workflowId });
 
     for (const node of sortedNodes) {
