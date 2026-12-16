@@ -12,6 +12,7 @@ import {
 import WorkflowEditorHeader from "@/components/workflows/workflow-editor-header";
 import Editor from "@/components/workflows/editor";
 import { useEditorCanvasStateStore } from "@/store/workflows/use-editor-canvas-state";
+import { WorkflowRealtimeProvider } from "./workflow-realtime-provider";
 
 const WorkflowEditor = ({ workflowId }: { workflowId: string }) => {
   const { data: workflow } = useSuspenseGetOneWorkflow(workflowId);
@@ -35,14 +36,17 @@ const WorkflowEditor = ({ workflowId }: { workflowId: string }) => {
     <>
       <WorkflowEditorHeader
         workflowName={workflow.data.workflow.name}
-        workflowId={workflow.data.workflow.id}
+        workflowId={workflowId}
         onSave={handleSaveCanvas}
         saving={updateCanvasMutation.isPending}
       />
-      <Editor
-        initialNodes={workflow.data.nodes}
-        initialEdges={workflow.data.edges}
-      />
+      <WorkflowRealtimeProvider workflowId={workflowId} key={workflowId}>
+        <Editor
+          initialNodes={workflow.data.nodes}
+          initialEdges={workflow.data.edges}
+          workflowId={workflowId}
+        />
+      </WorkflowRealtimeProvider>
     </>
   );
 };
