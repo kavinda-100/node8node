@@ -11,6 +11,7 @@ import {
   NodeStatusIndicator,
 } from "@/components/react-flow/node-status-indicator";
 import WorkflowNodeToolbarWrapper from "@/components/nodes/workflow-node-toolbar-wrapper";
+import { useWorkflowRealtime } from "@/components/workflows/workflow-realtime-provider";
 
 interface BaseExecutionNodeProps extends NodeProps {
   icon: LucideIcon | string;
@@ -29,11 +30,13 @@ export const BaseExecutionNode = React.memo(
     name,
     description,
     children,
-    status = "initial",
+    status: providedStatus,
     onSettings,
     onDoubleClick,
   }: BaseExecutionNodeProps) => {
     const { setNodes, setEdges } = useReactFlow();
+    const { statuses } = useWorkflowRealtime();
+    const status = providedStatus ?? statuses[id] ?? "initial";
 
     const handleDelete = () => {
       setNodes((currentNodes) => {

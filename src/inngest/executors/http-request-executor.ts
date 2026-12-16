@@ -22,7 +22,7 @@ export const httpRequestExecutor: NodeExecutor<HttpRequestData> = async ({
   step,
   data,
 }) => {
-  return step.run("http-request", async () => {
+  return step.run(`http-request-${nodeId}`, async () => {
     if (!data.variableName) {
       throw new NonRetriableError(
         `Missing variableName in HTTP request node data for node ${nodeId}`,

@@ -18,6 +18,7 @@ export const workflowRouter = createTRPCRouter({
     .input(
       z.object({
         workflowId: z.string().min(1),
+        executionId: z.string().uuid(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -50,6 +51,7 @@ export const workflowRouter = createTRPCRouter({
         data: {
           workflowId: input.workflowId,
           userId: ctx.auth.user.id,
+          executionId: input.executionId,
         },
       });
 

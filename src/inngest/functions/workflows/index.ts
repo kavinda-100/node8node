@@ -4,6 +4,7 @@ import { db } from "@/lib/prisma";
 import { topologicalSort } from "@/inngest/utils";
 import { getExecutor } from "@/inngest/executors/executor-registry";
 import { WorkflowContext } from "@/inngest/types";
+import { workflowChannel } from "@/inngest/channels/workflow-channel";
 
 export const EXECUTE_WORKFLOW_EVENT_ID = "app/workflow.execute";
 
@@ -44,17 +45,50 @@ export const executeWorkflow = inngest.createFunction(
     });
 
     let context: WorkflowContext = event.data.initialContext || {};
+    const executionId = event.data.executionId || event.id;
+    const channel = workflowChannel({ workflowId });
 
     for (const node of sortedNodes) {
-      const executor = getExecutor(node.type);
-      context = await executor({
-        data: node.data as Record<string, any>,
-        nodeId: node.id,
-        context,
-        userId,
-        workflowId,
-        step,
-      });
+      await step.realtime.publish(
+        `node-${node.id}-loading`,
+        channel.nodeStatus,
+        {
+          nodeId: node.id,
+          executionId,
+          status: "loading",
+        },
+      );
+      try {
+        const executor = getExecutor(node.type);
+        context = await executor({
+          data: node.data as Record<string, any>,
+          nodeId: node.id,
+          context,
+          userId,
+          workflowId,
+          step,
+        });
+      } catch (error) {
+        await step.realtime.publish(
+          `node-${node.id}-error`,
+          channel.nodeStatus,
+          {
+            nodeId: node.id,
+            executionId,
+            status: "error",
+          },
+        );
+        throw error;
+      }
+      await step.realtime.publish(
+        `node-${node.id}-success`,
+        channel.nodeStatus,
+        {
+          nodeId: node.id,
+          executionId,
+          status: "success",
+        },
+      );
     }
 
     return {
