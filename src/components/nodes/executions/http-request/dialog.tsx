@@ -83,7 +83,7 @@ export const HttpRequestDialog = ({
     }
   }, [open, variableName, endpoint, method, body, form]);
 
-  const watchVariableName = form.watch("variableName") || "myApiCall";
+  const watchVariableName = form.watch("variableName") || "ApiCall";
   const watchMethod = form.watch("method");
   const showBodyField = ["POST", "PUT", "PATCH"].includes(watchMethod);
 
@@ -94,7 +94,7 @@ export const HttpRequestDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className={"min-w-100 w-full"}>
         <DialogHeader>
           <DialogTitle>HTTP Request</DialogTitle>
           <DialogDescription>
@@ -115,7 +115,7 @@ export const HttpRequestDialog = ({
                     {...field}
                     id={`${id}-variable-name`}
                     aria-invalid={fieldState.invalid}
-                    placeholder="myApiCall"
+                    placeholder="ApiCall"
                   />
                   <FieldDescription>
                     Use this name to reference the result in other nodes:{" "}

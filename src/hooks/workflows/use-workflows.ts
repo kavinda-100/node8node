@@ -137,3 +137,26 @@ export function useUpdateWorkflowCanvas() {
     }),
   );
 }
+
+export function useExecuteWorkflow() {
+  const trpc = useTRPC();
+
+  return useMutation(
+    trpc.workflows.execute.mutationOptions({
+      onSuccess: (data) => {
+        toast.add({
+          type: "success",
+          title: data.message,
+          description: `Workflow name: "${data.workflow.name}"`,
+        });
+      },
+      onError: (error) => {
+        toast.add({
+          type: "error",
+          title: "Failed to execute workflow",
+          description: error.message,
+        });
+      },
+    }),
+  );
+}

@@ -6,18 +6,15 @@ import type { LucideIcon } from "lucide-react";
 import Image from "next/image";
 import { BaseNode, BaseNodeContent } from "@/components/react-flow/base-node";
 import { BaseHandle } from "@/components/react-flow/base-handle";
-import {
-  type NodeStatus,
-  NodeStatusIndicator,
-} from "@/components/react-flow/node-status-indicator";
+import { NodeStatusIndicator } from "@/components/react-flow/node-status-indicator";
 import WorkflowNodeToolbarWrapper from "@/components/nodes/workflow-node-toolbar-wrapper";
+import { useWorkflowRealtime } from "@/components/workflows/workflow-realtime-provider";
 
 interface BaseExecutionNodeProps extends NodeProps {
   icon: LucideIcon | string;
   name: string;
   description?: string;
   children?: React.ReactNode;
-  status?: NodeStatus;
   onSettings?: () => void;
   onDoubleClick?: () => void;
 }
@@ -29,11 +26,12 @@ export const BaseExecutionNode = React.memo(
     name,
     description,
     children,
-    status = "initial",
     onSettings,
     onDoubleClick,
   }: BaseExecutionNodeProps) => {
     const { setNodes, setEdges } = useReactFlow();
+    const { statuses } = useWorkflowRealtime();
+    const status = statuses[id] ?? "initial";
 
     const handleDelete = () => {
       setNodes((currentNodes) => {
