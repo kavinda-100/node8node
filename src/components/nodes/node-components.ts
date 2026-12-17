@@ -4,12 +4,14 @@ import { InitialNode } from "@/components/nodes/initial-node";
 import { HttpRequestNode } from "@/components/nodes/executions/http-request/node";
 import { ManualTriggerNode } from "@/components/nodes/triggers/manual/node";
 import { GoogleFormTriggerNode } from "@/components/nodes/triggers/google-form/node";
+import { StripeTriggerNode } from "@/components/nodes/triggers/stripe/node";
 
 export const nodeComponents = {
   [NodeType.INITIAL]: InitialNode,
   [NodeType.MANUAL_TRIGGER]: ManualTriggerNode,
   [NodeType.HTTP_REQUEST]: HttpRequestNode,
   [NodeType.GOOGLE_FORM_TRIGGER]: GoogleFormTriggerNode,
+  [NodeType.STRIPE_TRIGGER]: StripeTriggerNode,
 } as const satisfies NodeTypes;
 
 export type RegisteredNodeType = keyof typeof nodeComponents;

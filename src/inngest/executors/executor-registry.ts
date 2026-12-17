@@ -3,12 +3,13 @@ import { NodeExecutor } from "@/inngest/types";
 import { manualTriggerExecutor } from "@/inngest/executors/manual-trigger-executor";
 import { httpRequestExecutor } from "@/inngest/executors/http-request-executor";
 import { googleFormTriggerExecutor } from "@/inngest/executors/google-form-trigger-executor";
+import { stripeTriggerExecutor } from "@/inngest/executors/stripe-trigger-executor";
 
 export const executeRegistry: Record<NodeType, NodeExecutor> = {
   [NodeType.INITIAL]: manualTriggerExecutor,
   [NodeType.MANUAL_TRIGGER]: manualTriggerExecutor,
   [NodeType.GOOGLE_FORM_TRIGGER]: googleFormTriggerExecutor,
-  [NodeType.STRIPE_TRIGGER]: manualTriggerExecutor,
+  [NodeType.STRIPE_TRIGGER]: stripeTriggerExecutor,
   [NodeType.HTTP_REQUEST]: httpRequestExecutor,
   [NodeType.OPENAI]: manualTriggerExecutor,
   [NodeType.GEMINI]: manualTriggerExecutor,
