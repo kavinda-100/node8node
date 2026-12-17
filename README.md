@@ -32,6 +32,19 @@ Register `<BETTER_AUTH_URL>/api/auth/callback/google` as the Google OAuth
 redirect URI and `<BETTER_AUTH_URL>/api/auth/callback/github` as the GitHub
 OAuth callback URL. Restart the server after changing environment variables.
 
+## Credential encryption
+
+Set `CREDENTIAL_ENCRYPTION_KEY` to a securely generated 32-byte hexadecimal key
+before creating or reading credentials. Generate one with:
+
+```bash
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
+Keep the key secret and consistent across instances and restarts. Changing or
+losing it makes existing credentials unreadable unless they are migrated using
+the original key.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.

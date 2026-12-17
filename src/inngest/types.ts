@@ -7,6 +7,7 @@ export type StepTools = GetStepTools<Inngest>;
 export interface NodeExecutorParams<TData = Record<string, unknown>> {
   data: TData;
   nodeId: string;
+  credentialId?: string | null;
   context: WorkflowContext;
   userId: string;
   workflowId: string;

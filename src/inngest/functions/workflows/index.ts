@@ -67,6 +67,7 @@ export const executeWorkflow = inngest.createFunction(
         context = await executor({
           data: node.data as Record<string, any>,
           nodeId: node.id,
+          credentialId: node.credentialId,
           context,
           userId,
           workflowId,
