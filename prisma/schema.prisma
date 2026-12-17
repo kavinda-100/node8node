@@ -84,6 +84,7 @@ model Workflow {
   user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   nodes       Node[]
   connections Connection[]
+  executions  Execution[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -160,13 +161,13 @@ enum CredentialProvider {
 }
 
 model Credential {
-  id     String         @id @default(cuid())
-  name   String
-  value  String
-  type   CredentialType
+  id       String              @id @default(cuid())
+  name     String
+  value    String
+  type     CredentialType
   provider CredentialProvider?
-  userId String
-  user   User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User                @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   nodes Node[]
 
@@ -175,4 +176,29 @@ model Credential {
 
   @@unique([id, userId])
   @@map("credential")
+}
+
+enum ExecutionStatus {
+  RUNNING
+  SUCCESS
+  FAILED
+}
+
+model Execution {
+  id             String          @id @default(cuid())
+  workflowId     String
+  workflow       Workflow        @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  status         ExecutionStatus @default(RUNNING)
+  error          String?         @db.Text
+  errorStack     String?         @db.Text
+  output         Json?
+  inngestEventId String          @unique
+  startedAt      DateTime        @default(now())
+  completedAt    DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([id, workflowId, inngestEventId])
+  @@map("execution")
 }
