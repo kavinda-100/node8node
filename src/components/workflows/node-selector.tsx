@@ -15,6 +15,7 @@ import { useOpenNodeSelectorStore } from "@/store/workflows/use-open-node-select
 import { useReactFlow } from "@xyflow/react";
 import { toast } from "@/components/ui/toast";
 import { createId } from "@paralleldrive/cuid2";
+import { nodeMetadata } from "@/components/nodes/node-metadata";
 
 export type NodeTypeOption = {
   type: NodeType;
@@ -26,21 +27,17 @@ export type NodeTypeOption = {
 const triggerNodes: NodeTypeOption[] = [
   {
     type: NodeType.MANUAL_TRIGGER,
-    label: "Trigger manually",
-    description:
-      "Runs the flow on clicking a button. Good for getting started quickly",
+    ...nodeMetadata[NodeType.MANUAL_TRIGGER],
     icon: MousePointerIcon,
   },
   {
     type: NodeType.GOOGLE_FORM_TRIGGER,
-    label: "Google Form",
-    description: "Runs the flow when a Google Form is submitted",
+    ...nodeMetadata[NodeType.GOOGLE_FORM_TRIGGER],
     icon: "/googleform.svg",
   },
   {
     type: NodeType.STRIPE_TRIGGER,
-    label: "Stripe Event",
-    description: "Runs the flow when a Stripe Event is captured",
+    ...nodeMetadata[NodeType.STRIPE_TRIGGER],
     icon: "/stripe.svg",
   },
 ];
@@ -48,38 +45,32 @@ const triggerNodes: NodeTypeOption[] = [
 const executionNodes: NodeTypeOption[] = [
   {
     type: NodeType.HTTP_REQUEST,
-    label: "HTTP Request",
-    description: "Makes an HTTP request",
+    ...nodeMetadata[NodeType.HTTP_REQUEST],
     icon: GlobeIcon,
   },
   {
     type: NodeType.GEMINI,
-    label: "Gemini",
-    description: "Uses Google Gemini to generate text",
+    ...nodeMetadata[NodeType.GEMINI],
     icon: "/gemini.svg",
   },
   {
     type: NodeType.OPENAI,
-    label: "OpenAI",
-    description: "Uses OpenAI to generate text",
+    ...nodeMetadata[NodeType.OPENAI],
     icon: "/openai.svg",
   },
   {
     type: NodeType.ANTHROPIC,
-    label: "Anthropic",
-    description: "Uses Anthropic to generate text",
+    ...nodeMetadata[NodeType.ANTHROPIC],
     icon: "/anthropic.svg",
   },
   {
     type: NodeType.DISCORD,
-    label: "Discord",
-    description: "Send a message to Discord",
+    ...nodeMetadata[NodeType.DISCORD],
     icon: "/discord.svg",
   },
   {
     type: NodeType.SLACK,
-    label: "Slack",
-    description: "Send a message to Slack",
+    ...nodeMetadata[NodeType.SLACK],
     icon: "/slack.svg",
   },
 ];
