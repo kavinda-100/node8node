@@ -23,37 +23,45 @@ export const geminiAINodeExecutor: NodeExecutor<GeminiAIData> = async ({
 }) => {
   if (!data.variableName) {
     throw new NonRetriableError(
-      `Missing variableName in HTTP request node data for node ${nodeId}`,
+      `Missing variableName in Gemini AI node data for node ${nodeId}`,
     );
   }
 
   if (!data.userPrompt) {
     throw new NonRetriableError(
-      `Missing userPrompt in HTTP request node data for node ${nodeId}`,
+      `Missing userPrompt in Gemini AI node data for node ${nodeId}`,
     );
   }
 
-  const newSystemPrompt = data.systemPrompt
+  // later fetch from the db.
+  const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
+
+  if (!apiKey) {
+    throw new NonRetriableError(
+      `Missing GOOGLE_GENERATIVE_AI_API_KEY for Gemini AI node ${nodeId}`,
+    );
+  }
+
+  const googleProvider = createGoogleGenerativeAI({
+    apiKey,
+  });
+
+  const system = data.systemPrompt
     ? Handlebars.compile(data.systemPrompt)(context)
     : "You are a helpful assistant.";
-
-  const newUserPrompt = Handlebars.compile(data.userPrompt)(context);
-
-  // later fetch from the db.
-  const credentialValue = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
-
-  const google = createGoogleGenerativeAI({
-    apiKey: credentialValue,
-  });
+  const prompt = Handlebars.compile(data.userPrompt)(context);
 
   const { steps } = await step.ai.wrap(`gemini-ai-${nodeId}`, generateText, {
-    model: google("gemini-3.5-flash-lite"),
-    system: newSystemPrompt,
-    prompt: newUserPrompt,
+    model: googleProvider("gemini-3.5-flash-lite"),
+    system,
+    prompt,
   });
 
-  const generatedText =
-    steps[0].content[0].type === "text" ? steps[0].content[0].text : "";
+  const generatedText = steps
+    .flatMap((result) => result.content)
+    .filter((part) => part.type === "text")
+    .map((part) => part.text)
+    .join("");
 
   return {
     ...context,
