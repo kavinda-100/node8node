@@ -111,6 +111,18 @@ export const credentialRouter = createTRPCRouter({
       try {
         credential = await db.credential.findUnique({
           where: { id: input.credentialId, userId: ctx.auth.user.id },
+          include: {
+            nodes: {
+              where: { workflow: { userId: ctx.auth.user.id } },
+              select: {
+                id: true,
+                name: true,
+                type: true,
+                workflow: { select: { id: true, name: true } },
+              },
+              orderBy: { createdAt: "desc" },
+            },
+          },
         });
         if (credential) credential.value = decryptCredential(credential.value);
       } catch (error) {

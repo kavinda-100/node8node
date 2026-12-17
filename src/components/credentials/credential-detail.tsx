@@ -4,8 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { formatDistanceToNow } from "date-fns";
-import { ArrowLeftIcon, Trash2Icon } from "lucide-react";
+import { ArrowLeftIcon, Trash2Icon, WorkflowIcon } from "lucide-react";
 import { CredentialForm } from "@/components/credentials/credential-form";
+import { nodeMetadata } from "@/components/nodes/node-metadata";
 import {
   EntityErrorView,
   EntityLoadingView,
@@ -21,13 +22,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   useRemoveCredential,
   useSuspenseGetOneCredential,
@@ -76,21 +70,26 @@ export default function CredentialDetail({
           <Trash2Icon data-icon="inline-start" /> Delete credential
         </Button>
       </div>
-      <Card className="w-full max-w-2xl">
-        <CardHeader>
-          <CardTitle>Credential details</CardTitle>
-          <CardDescription>
-            Created{" "}
-            {formatDistanceToNow(new Date(credential.createdAt), {
-              addSuffix: true,
-            })}{" "}
-            · Updated{" "}
-            {formatDistanceToNow(new Date(credential.updatedAt), {
-              addSuffix: true,
-            })}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+      <div className="grid min-w-0 gap-12 lg:grid-cols-2 lg:gap-16 xl:gap-24">
+        <section
+          aria-labelledby="credential-details"
+          className="flex min-w-0 max-w-2xl flex-col gap-6"
+        >
+          <div className="flex flex-col gap-1">
+            <h2 id="credential-details" className="text-sm font-semibold">
+              Credential details
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              Created{" "}
+              {formatDistanceToNow(new Date(credential.createdAt), {
+                addSuffix: true,
+              })}{" "}
+              · Updated{" "}
+              {formatDistanceToNow(new Date(credential.updatedAt), {
+                addSuffix: true,
+              })}
+            </p>
+          </div>
           <CredentialForm
             key={credential.id}
             defaultValues={{
@@ -115,8 +114,55 @@ export default function CredentialDetail({
               )
             }
           />
-        </CardContent>
-      </Card>
+        </section>
+        <section
+          aria-labelledby="credential-usage"
+          className="flex min-w-0 flex-col gap-5"
+        >
+          <div className="flex flex-col gap-1">
+            <h2 id="credential-usage" className="text-sm font-semibold">
+              Used by
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              Nodes using this credential in your workflows.
+            </p>
+          </div>
+          {credential.nodes.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              This credential is not used by any nodes yet.
+            </p>
+          ) : (
+            <ul className="flex min-w-0 flex-col gap-2">
+              {credential.nodes.map((node) => {
+                const metadata = nodeMetadata[node.type];
+                return (
+                  <li key={node.id}>
+                    <Link
+                      href={`/workflows/${node.workflow.id}`}
+                      className="group flex min-w-0 items-start gap-4 p-3 outline-none hover:bg-muted focus-visible:ring-1 focus-visible:ring-ring"
+                    >
+                      <span className="flex size-11 shrink-0 items-center justify-center bg-secondary text-foreground">
+                        <WorkflowIcon className="size-6" />
+                      </span>
+                      <span className="flex min-w-0 flex-col gap-1">
+                        <span className="truncate text-sm font-semibold group-hover:underline">
+                          {node.name === node.type ? metadata.label : node.name}
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          {metadata.description}
+                        </span>
+                        <span className="truncate text-xs text-muted-foreground">
+                          {node.workflow.name}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+      </div>
       <AlertDialog
         open={deleteOpen}
         onOpenChange={(open) => {
