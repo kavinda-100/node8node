@@ -95,6 +95,7 @@ export default function CredentialDetail({
             defaultValues={{
               name: credential.name,
               type: credential.type,
+              provider: credential.provider,
               value: credential.value,
             }}
             pending={update.isPending || remove.isPending}

@@ -30,6 +30,9 @@ export function useCreateCredential() {
     trpc.credentials.create.mutationOptions({
       onSuccess: (data) => {
         void queryClient.invalidateQueries({
+          queryKey: trpc.credentials.listForProvider.queryKey(),
+        });
+        void queryClient.invalidateQueries({
           queryKey: trpc.credentials.getMany.queryKey(),
         });
         toast.add({
@@ -53,6 +56,9 @@ export function useUpdateCredential() {
   return useMutation(
     trpc.credentials.update.mutationOptions({
       onSuccess: (data) => {
+        void queryClient.invalidateQueries({
+          queryKey: trpc.credentials.listForProvider.queryKey(),
+        });
         void queryClient.invalidateQueries({
           queryKey: trpc.credentials.getMany.queryKey(),
         });
@@ -80,6 +86,9 @@ export function useRemoveCredential() {
   return useMutation(
     trpc.credentials.remove.mutationOptions({
       onSuccess: (data) => {
+        void queryClient.invalidateQueries({
+          queryKey: trpc.credentials.listForProvider.queryKey(),
+        });
         void queryClient.invalidateQueries({
           queryKey: trpc.credentials.getMany.queryKey(),
         });

@@ -3,6 +3,7 @@ import { NonRetriableError } from "inngest";
 import Handlebars from "handlebars";
 import { createAnthropic } from "@ai-sdk/anthropic";
 import { generateText } from "ai";
+import { resolveAICredential } from "./resolve-ai-credential";
 
 type AIData = {
   variableName?: string;
@@ -16,6 +17,8 @@ Handlebars.registerHelper("json", (value) => {
 
 export const anthropicNodeExecutor: NodeExecutor<AIData> = async ({
   nodeId,
+  credentialId,
+  userId,
   context,
   step,
   data,
@@ -31,29 +34,25 @@ export const anthropicNodeExecutor: NodeExecutor<AIData> = async ({
     );
   }
 
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) {
-    throw new NonRetriableError(
-      `Missing ANTHROPIC_API_KEY for Anthropic node ${nodeId}`,
+  const generatedText = await step.run(`anthropic-ai-${nodeId}`, async () => {
+    const apiKey = await resolveAICredential(
+      credentialId,
+      userId,
+      "ANTHROPIC",
+      nodeId,
     );
-  }
-
-  const anthropicProvider = createAnthropic({ apiKey });
-  const system = data.systemPrompt
-    ? Handlebars.compile(data.systemPrompt)(context)
-    : "You are a helpful assistant.";
-  const prompt = Handlebars.compile(data.userPrompt)(context);
-
-  const { steps } = await step.ai.wrap(`anthropic-ai-${nodeId}`, generateText, {
-    model: anthropicProvider("claude-haiku-5-5"),
-    system,
-    prompt,
+    const provider = createAnthropic({ apiKey });
+    const system = data.systemPrompt
+      ? Handlebars.compile(data.systemPrompt)(context)
+      : "You are a helpful assistant.";
+    const prompt = Handlebars.compile(data.userPrompt!)(context);
+    const result = await generateText({
+      model: provider("claude-haiku-5-5"),
+      system,
+      prompt,
+    });
+    return result.text;
   });
-  const generatedText = steps
-    .flatMap((result) => result.content)
-    .filter((part) => part.type === "text")
-    .map((part) => part.text)
-    .join("");
 
   return { ...context, [data.variableName]: { aiResponse: generatedText } };
 };

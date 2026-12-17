@@ -5,7 +5,7 @@ import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
-import { CredentialType } from "@/generated/prisma/enums";
+import { CredentialProvider, CredentialType } from "@/generated/prisma/enums";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -32,6 +32,7 @@ import {
 const schema = z.object({
   name: z.string().trim().min(1, "Enter a credential name."),
   type: z.enum(CredentialType),
+  provider: z.enum(CredentialProvider).nullable(),
   value: z.string().min(1, "Enter a credential value."),
 });
 
@@ -59,6 +60,7 @@ export function CredentialForm({
     defaultValues: defaultValues ?? {
       name: "",
       type: CredentialType.API_KEY,
+      provider: null,
       value: "",
     },
   });
@@ -124,6 +126,46 @@ export function CredentialForm({
                 </SelectContent>
               </Select>
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
+          )}
+        />
+        <Controller
+          control={form.control}
+          name="provider"
+          render={({ field }) => (
+            <Field>
+              <FieldLabel htmlFor={`${id}-provider`}>Provider</FieldLabel>
+              <Select
+                value={field.value ?? "none"}
+                onValueChange={(value) =>
+                  field.onChange(value === "none" ? null : value)
+                }
+                disabled={pending}
+              >
+                <SelectTrigger
+                  id={`${id}-provider`}
+                  onBlur={field.onBlur}
+                  className="w-full"
+                >
+                  <SelectValue>
+                    {field.value === "GEMINI"
+                      ? "Gemini"
+                      : field.value === "OPENAI"
+                        ? "OpenAI"
+                        : field.value === "ANTHROPIC"
+                          ? "Anthropic"
+                          : "None"}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="none">None</SelectItem>
+                    <SelectItem value="GEMINI">Gemini</SelectItem>
+                    <SelectItem value="OPENAI">OpenAI</SelectItem>
+                    <SelectItem value="ANTHROPIC">Anthropic</SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
             </Field>
           )}
         />

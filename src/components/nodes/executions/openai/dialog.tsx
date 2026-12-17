@@ -22,8 +22,10 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
+import { CredentialSelect, useProviderCredentials } from "../credential-select";
 
 const formSchema = z.object({
+  credentialId: z.string().min(1, "Select a credential"),
   variableName: z
     .string()
     .min(1, { message: "Variable name is required" })
@@ -51,10 +53,13 @@ export const OpenAIDialog = ({
   defaultValues = {},
 }: Props) => {
   const id = useId();
-  const { variableName, systemPrompt, userPrompt } = defaultValues;
+  const { variableName, systemPrompt, userPrompt, credentialId } =
+    defaultValues;
+  const credentials = useProviderCredentials("OPENAI", open);
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      credentialId: defaultValues.credentialId || "",
       variableName: defaultValues.variableName || "",
       systemPrompt: defaultValues.systemPrompt || "",
       userPrompt: defaultValues.userPrompt || "",
@@ -65,17 +70,29 @@ export const OpenAIDialog = ({
   useEffect(() => {
     if (open) {
       form.reset({
+        credentialId: credentialId || "",
         variableName: variableName || "",
         systemPrompt: systemPrompt || "",
         userPrompt: userPrompt || "",
       });
     }
-  }, [open, variableName, systemPrompt, userPrompt, form]);
+  }, [open, variableName, systemPrompt, userPrompt, credentialId, form]);
 
   const watchVariableName =
     useWatch({ control: form.control, name: "variableName" }) || "openAI";
 
   const handleSubmit = (values: z.infer<typeof formSchema>) => {
+    if (
+      !credentials.isSuccess ||
+      !credentials.data.some(
+        (credential) => credential.id === values.credentialId,
+      )
+    ) {
+      form.setError("credentialId", {
+        message: "Select an available credential",
+      });
+      return;
+    }
     onSubmit(values);
     onOpenChange(false);
   };
@@ -91,6 +108,20 @@ export const OpenAIDialog = ({
         </DialogHeader>
         <form onSubmit={form.handleSubmit(handleSubmit)} className="mt-4">
           <FieldGroup>
+            <Controller
+              control={form.control}
+              name="credentialId"
+              render={({ field, fieldState }) => (
+                <CredentialSelect
+                  id={`${id}-credential`}
+                  value={field.value}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                  error={fieldState.error?.message}
+                  query={credentials}
+                />
+              )}
+            />
             <Controller
               control={form.control}
               name="variableName"
@@ -159,7 +190,12 @@ export const OpenAIDialog = ({
             />
           </FieldGroup>
           <DialogFooter className="mt-4">
-            <Button type="submit">Save</Button>
+            <Button
+              type="submit"
+              disabled={credentials.isPending || credentials.isError}
+            >
+              Save
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

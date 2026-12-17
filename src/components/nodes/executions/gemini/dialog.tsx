@@ -11,7 +11,7 @@ import {
 import { Input } from "@/components/ui/input";
 import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { useEffect, useId } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,8 +22,10 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
+import { CredentialSelect, useProviderCredentials } from "../credential-select";
 
 const formSchema = z.object({
+  credentialId: z.string().min(1, "Select a credential"),
   variableName: z
     .string()
     .min(1, { message: "Variable name is required" })
@@ -51,10 +53,13 @@ export const GeminiDialog = ({
   defaultValues = {},
 }: Props) => {
   const id = useId();
-  const { variableName, systemPrompt, userPrompt } = defaultValues;
+  const { variableName, systemPrompt, userPrompt, credentialId } =
+    defaultValues;
+  const credentials = useProviderCredentials("GEMINI", open);
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      credentialId: defaultValues.credentialId || "",
       variableName: defaultValues.variableName || "",
       systemPrompt: defaultValues.systemPrompt || "",
       userPrompt: defaultValues.userPrompt || "",
@@ -65,16 +70,29 @@ export const GeminiDialog = ({
   useEffect(() => {
     if (open) {
       form.reset({
+        credentialId: credentialId || "",
         variableName: variableName || "",
         systemPrompt: systemPrompt || "",
         userPrompt: userPrompt || "",
       });
     }
-  }, [open, variableName, systemPrompt, userPrompt, form]);
+  }, [open, variableName, systemPrompt, userPrompt, credentialId, form]);
 
-  const watchVariableName = form.watch("variableName") || "geminiAI";
+  const watchVariableName =
+    useWatch({ control: form.control, name: "variableName" }) || "geminiAI";
 
   const handleSubmit = (values: z.infer<typeof formSchema>) => {
+    if (
+      !credentials.isSuccess ||
+      !credentials.data.some(
+        (credential) => credential.id === values.credentialId,
+      )
+    ) {
+      form.setError("credentialId", {
+        message: "Select an available credential",
+      });
+      return;
+    }
     onSubmit(values);
     onOpenChange(false);
   };
@@ -92,6 +110,20 @@ export const GeminiDialog = ({
           <FieldGroup>
             <Controller
               control={form.control}
+              name="credentialId"
+              render={({ field, fieldState }) => (
+                <CredentialSelect
+                  id={`${id}-credential`}
+                  value={field.value}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                  error={fieldState.error?.message}
+                  query={credentials}
+                />
+              )}
+            />
+            <Controller
+              control={form.control}
               name="variableName"
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
@@ -106,7 +138,7 @@ export const GeminiDialog = ({
                   />
                   <FieldDescription>
                     Use this name to reference the result in other nodes:{" "}
-                    {`{{${watchVariableName}.httpResponse.data}}`}
+                    {`{{${watchVariableName}.aiResponse}}`}
                   </FieldDescription>
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
@@ -158,7 +190,12 @@ export const GeminiDialog = ({
             />
           </FieldGroup>
           <DialogFooter className="mt-4">
-            <Button type="submit">Save</Button>
+            <Button
+              type="submit"
+              disabled={credentials.isPending || credentials.isError}
+            >
+              Save
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>
