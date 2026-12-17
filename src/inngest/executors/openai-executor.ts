@@ -3,6 +3,7 @@ import { NonRetriableError } from "inngest";
 import Handlebars from "handlebars";
 import { createOpenAI } from "@ai-sdk/openai";
 import { generateText } from "ai";
+import { resolveAICredential } from "./resolve-ai-credential";
 
 type AIData = {
   variableName?: string;
@@ -16,6 +17,8 @@ Handlebars.registerHelper("json", (value) => {
 
 export const openAINodeExecutor: NodeExecutor<AIData> = async ({
   nodeId,
+  credentialId,
+  userId,
   context,
   step,
   data,
@@ -31,31 +34,25 @@ export const openAINodeExecutor: NodeExecutor<AIData> = async ({
     );
   }
 
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) {
-    throw new NonRetriableError(
-      `Missing OPENAI_API_KEY for OpenAI node ${nodeId}`,
+  const generatedText = await step.run(`openai-ai-${nodeId}`, async () => {
+    const apiKey = await resolveAICredential(
+      credentialId,
+      userId,
+      "OPENAI",
+      nodeId,
     );
-  }
-
-  const openAIProvider = createOpenAI({ apiKey });
-
-  const system = data.systemPrompt
-    ? Handlebars.compile(data.systemPrompt)(context)
-    : "You are a helpful assistant.";
-  const prompt = Handlebars.compile(data.userPrompt)(context);
-
-  const { steps } = await step.ai.wrap(`openai-ai-${nodeId}`, generateText, {
-    model: openAIProvider("gpt-5.4-nano"),
-    system,
-    prompt,
+    const provider = createOpenAI({ apiKey });
+    const system = data.systemPrompt
+      ? Handlebars.compile(data.systemPrompt)(context)
+      : "You are a helpful assistant.";
+    const prompt = Handlebars.compile(data.userPrompt!)(context);
+    const result = await generateText({
+      model: provider("gpt-5.4-nano"),
+      system,
+      prompt,
+    });
+    return result.text;
   });
-
-  const generatedText = steps
-    .flatMap((result) => result.content)
-    .filter((part) => part.type === "text")
-    .map((part) => part.text)
-    .join("");
 
   return { ...context, [data.variableName]: { aiResponse: generatedText } };
 };

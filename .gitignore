@@ -3,7 +3,8 @@
 # dependencies
 /node_modules
 /src/generated/prisma
-/prisma/migrations
+/prisma/migrations/*
+!/prisma/migrations/20261217160000_add_credential_provider/
 /.pnp
 .pnp.*
 .yarn/*

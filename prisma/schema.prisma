@@ -153,11 +153,18 @@ enum CredentialType {
   OAUTH2
 }
 
+enum CredentialProvider {
+  GEMINI
+  OPENAI
+  ANTHROPIC
+}
+
 model Credential {
   id     String         @id @default(cuid())
   name   String
   value  String
   type   CredentialType
+  provider CredentialProvider?
   userId String
   user   User           @relation(fields: [userId], references: [id], onDelete: Cascade)
 

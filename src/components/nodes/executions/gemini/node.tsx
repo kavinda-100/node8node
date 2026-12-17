@@ -6,6 +6,7 @@ import { BaseExecutionNode } from "../base-execution-node";
 import { GeminiAIFormValues, GeminiDialog } from "./dialog";
 
 type GeminiAINodeData = {
+  credentialId?: string;
   variableName?: string;
   systemPrompt?: string;
   userPrompt?: string;

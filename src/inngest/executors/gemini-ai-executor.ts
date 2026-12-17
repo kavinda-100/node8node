@@ -3,6 +3,7 @@ import { NonRetriableError } from "inngest";
 import Handlebars from "handlebars";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { generateText } from "ai";
+import { resolveAICredential } from "./resolve-ai-credential";
 
 type GeminiAIData = {
   variableName?: string;
@@ -17,6 +18,8 @@ Handlebars.registerHelper("json", (ctx) => {
 
 export const geminiAINodeExecutor: NodeExecutor<GeminiAIData> = async ({
   nodeId,
+  credentialId,
+  userId,
   context,
   step,
   data,
@@ -33,35 +36,25 @@ export const geminiAINodeExecutor: NodeExecutor<GeminiAIData> = async ({
     );
   }
 
-  // later fetch from the db.
-  const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
-
-  if (!apiKey) {
-    throw new NonRetriableError(
-      `Missing GOOGLE_GENERATIVE_AI_API_KEY for Gemini AI node ${nodeId}`,
+  const generatedText = await step.run(`gemini-ai-${nodeId}`, async () => {
+    const apiKey = await resolveAICredential(
+      credentialId,
+      userId,
+      "GEMINI",
+      nodeId,
     );
-  }
-
-  const googleProvider = createGoogleGenerativeAI({
-    apiKey,
+    const provider = createGoogleGenerativeAI({ apiKey });
+    const system = data.systemPrompt
+      ? Handlebars.compile(data.systemPrompt)(context)
+      : "You are a helpful assistant.";
+    const prompt = Handlebars.compile(data.userPrompt!)(context);
+    const result = await generateText({
+      model: provider("gemini-3.5-flash-lite"),
+      system,
+      prompt,
+    });
+    return result.text;
   });
-
-  const system = data.systemPrompt
-    ? Handlebars.compile(data.systemPrompt)(context)
-    : "You are a helpful assistant.";
-  const prompt = Handlebars.compile(data.userPrompt)(context);
-
-  const { steps } = await step.ai.wrap(`gemini-ai-${nodeId}`, generateText, {
-    model: googleProvider("gemini-3.5-flash-lite"),
-    system,
-    prompt,
-  });
-
-  const generatedText = steps
-    .flatMap((result) => result.content)
-    .filter((part) => part.type === "text")
-    .map((part) => part.text)
-    .join("");
 
   return {
     ...context,

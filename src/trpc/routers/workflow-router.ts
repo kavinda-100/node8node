@@ -8,7 +8,11 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { faker } from "@faker-js/faker";
 import { PAGINATION } from "@/configs/constants";
-import { NodeType } from "@/generated/prisma/enums";
+import {
+  CredentialProvider,
+  CredentialType,
+  NodeType,
+} from "@/generated/prisma/enums";
 import { Node, Edge } from "@xyflow/react";
 import { sendWorkflowExecution } from "@/inngest/utils";
 
@@ -202,6 +206,37 @@ export const workflowRouter = createTRPCRouter({
 
       try {
         return await db.$transaction(async (tx) => {
+          const providers: Partial<Record<string, CredentialProvider>> = {
+            [NodeType.GEMINI]: CredentialProvider.GEMINI,
+            [NodeType.OPENAI]: CredentialProvider.OPENAI,
+            [NodeType.ANTHROPIC]: CredentialProvider.ANTHROPIC,
+          };
+          for (const node of input.nodes) {
+            const provider = providers[node.type ?? ""];
+            const credentialId = node.data?.credentialId;
+            if (!provider || credentialId == null || credentialId === "")
+              continue;
+            if (typeof credentialId !== "string") {
+              throw new TRPCError({
+                code: "BAD_REQUEST",
+                message: "Invalid credential selection",
+              });
+            }
+            const credential = await tx.credential.findFirst({
+              where: {
+                id: credentialId,
+                userId: ctx.auth.user.id,
+                type: CredentialType.API_KEY,
+                provider,
+              },
+              select: { id: true },
+            });
+            if (!credential)
+              throw new TRPCError({
+                code: "BAD_REQUEST",
+                message: "Selected credential is unavailable or incompatible",
+              });
+          }
           // Delete existing nodes and connections (cascade deletes connections)
           await tx.node.deleteMany({
             where: { workflowId: input.workflowId },
@@ -209,14 +244,22 @@ export const workflowRouter = createTRPCRouter({
 
           // Create nodes
           await tx.node.createMany({
-            data: input.nodes.map((node) => ({
-              id: node.id,
-              workflowId: input.workflowId,
-              name: node.type || "unknown",
-              type: node.type as NodeType,
-              position: node.position,
-              data: node.data || {},
-            })),
+            data: input.nodes.map((node) => {
+              const { credentialId, ...nodeData } = node.data || {};
+              const provider = providers[node.type ?? ""];
+              return {
+                id: node.id,
+                workflowId: input.workflowId,
+                name: node.type || "unknown",
+                type: node.type as NodeType,
+                position: node.position,
+                data: provider ? nodeData : node.data || {},
+                credentialId:
+                  provider && typeof credentialId === "string" && credentialId
+                    ? credentialId
+                    : null,
+              };
+            }),
           });
 
           // Create connections
@@ -239,6 +282,7 @@ export const workflowRouter = createTRPCRouter({
           return workflowExists;
         });
       } catch (error) {
+        if (error instanceof TRPCError) throw error;
         console.error({ message: "Failed to update workflow canvas", error });
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
@@ -286,7 +330,14 @@ export const workflowRouter = createTRPCRouter({
         id: node.id,
         type: node.type,
         position: node.position as { x: number; y: number },
-        data: (node.data as Record<string, unknown>) || {},
+        data: {
+          ...((node.data as Record<string, unknown>) || {}),
+          ...(node.type === NodeType.GEMINI ||
+          node.type === NodeType.OPENAI ||
+          node.type === NodeType.ANTHROPIC
+            ? { credentialId: node.credentialId ?? "" }
+            : {}),
+        },
       }));
       // Convert the connections to the format expected by React Flow
       const edges: Edge[] = workflow.connections.map((connection) => ({

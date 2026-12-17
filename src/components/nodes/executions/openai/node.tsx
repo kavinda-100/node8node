@@ -6,6 +6,7 @@ import { BaseExecutionNode } from "../base-execution-node";
 import { OpenAIFormValues, OpenAIDialog } from "./dialog";
 
 type OpenAINodeData = {
+  credentialId?: string;
   variableName?: string;
   systemPrompt?: string;
   userPrompt?: string;

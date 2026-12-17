@@ -1,5 +1,5 @@
 import { PAGINATION } from "@/configs/constants";
-import { CredentialType } from "@/generated/prisma/enums";
+import { CredentialProvider, CredentialType } from "@/generated/prisma/enums";
 import { decryptCredential, encryptCredential } from "@/lib/credential-crypto";
 import { db } from "@/lib/prisma";
 import {
@@ -19,6 +19,7 @@ export const credentialRouter = createTRPCRouter({
         name: z.string().min(1),
         value: z.string().min(1),
         type: z.enum(CredentialType),
+        provider: z.enum(CredentialProvider).nullable().optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -52,6 +53,7 @@ export const credentialRouter = createTRPCRouter({
         name: z.string().min(1).optional(),
         value: z.string().min(1).optional(),
         type: z.enum(CredentialType).optional(),
+        provider: z.enum(CredentialProvider).nullable().optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -61,6 +63,7 @@ export const credentialRouter = createTRPCRouter({
           data: {
             name: input.name,
             type: input.type,
+            provider: input.provider,
             value:
               input.value === undefined
                 ? undefined
@@ -143,6 +146,19 @@ export const credentialRouter = createTRPCRouter({
         credential,
       };
     }),
+  listForProvider: protectedProcedure
+    .input(z.object({ provider: z.enum(CredentialProvider) }))
+    .query(({ ctx, input }) =>
+      db.credential.findMany({
+        where: {
+          userId: ctx.auth.user.id,
+          type: CredentialType.API_KEY,
+          provider: input.provider,
+        },
+        select: { id: true, name: true },
+        orderBy: [{ name: "asc" }, { id: "asc" }],
+      }),
+    ),
   getMany: protectedProcedure
     .input(
       z.object({

@@ -6,6 +6,7 @@ import { BaseExecutionNode } from "../base-execution-node";
 import { AnthropicAIFormValues, AnthropicDialog } from "./dialog";
 
 type AnthropicAINodeData = {
+  credentialId?: string;
   variableName?: string;
   systemPrompt?: string;
   userPrompt?: string;
