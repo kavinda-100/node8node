@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { ErrorBoundary } from "react-error-boundary";
 import { formatDistanceToNow } from "date-fns";
 import { KeyRoundIcon } from "lucide-react";
 import {
@@ -26,8 +27,6 @@ export default function Credentials() {
     params,
     setParams,
   });
-  const { query } = useSuspenseGetManyCredentials();
-
   return (
     <>
       <CreateCredentialDialog open={open} onOpenChange={setOpen} />
@@ -48,42 +47,72 @@ export default function Credentials() {
           />
         }
         pagination={
-          <EntityPagination
-            page={query.data.currentPage}
-            totalPages={query.data.totalPages}
-            disabled={query.isFetching}
-            onPageChange={(page) => void setParams({ ...params, page })}
-          />
+          <ErrorBoundary
+            fallback={null}
+            resetKeys={[params.search, params.page, params.limit]}
+          >
+            <Suspense fallback={null}>
+              <CredentialsPagination />
+            </Suspense>
+          </ErrorBoundary>
         }
       >
-        <EntityListView
-          items={query.data.credentials}
-          getKey={(credential) => credential.id}
-          emptyView={
-            <EntityEmptyView
-              emptyTitle="No credentials found"
-              emptyDescription={
-                params.search
-                  ? "Try a different search or create a credential."
-                  : "Create a credential to use in your workflows."
-              }
-              onNew={() => setOpen(true)}
-            />
-          }
-          renderItem={(credential) => (
-            <EntityItemView
-              href={`/credentials/${credential.id}`}
-              title={credential.name}
-              description={
-                credential.type === "API_KEY" ? "API key" : "OAuth 2.0"
-              }
-              footerText={`Created ${formatDistanceToNow(new Date(credential.createdAt), { addSuffix: true })} - Updated ${formatDistanceToNow(new Date(credential.updatedAt), { addSuffix: true })}`}
-              image={<KeyRoundIcon className="size-6" />}
-            />
-          )}
-        />
+        <ErrorBoundary
+          fallback={<CredentialsErrorView />}
+          resetKeys={[params.search, params.page, params.limit]}
+        >
+          <Suspense fallback={<CredentialsLoadingView />}>
+            <CredentialsList onNew={() => setOpen(true)} />
+          </Suspense>
+        </ErrorBoundary>
       </EntityContainer>
     </>
+  );
+}
+
+function CredentialsList({ onNew }: { onNew: () => void }) {
+  const [params] = useCredentialsParam();
+  const { query } = useSuspenseGetManyCredentials();
+
+  return (
+    <EntityListView
+      items={query.data.credentials}
+      getKey={(credential) => credential.id}
+      emptyView={
+        <EntityEmptyView
+          emptyTitle="No credentials found"
+          emptyDescription={
+            params.search
+              ? "Try a different search or create a credential."
+              : "Create a credential to use in your workflows."
+          }
+          onNew={onNew}
+        />
+      }
+      renderItem={(credential) => (
+        <EntityItemView
+          href={`/credentials/${credential.id}`}
+          title={credential.name}
+          description={credential.type === "API_KEY" ? "API key" : "OAuth 2.0"}
+          footerText={`Created ${formatDistanceToNow(new Date(credential.createdAt), { addSuffix: true })} - Updated ${formatDistanceToNow(new Date(credential.updatedAt), { addSuffix: true })}`}
+          image={<KeyRoundIcon className="size-6" />}
+        />
+      )}
+    />
+  );
+}
+
+function CredentialsPagination() {
+  const [params, setParams] = useCredentialsParam();
+  const { query } = useSuspenseGetManyCredentials();
+
+  return (
+    <EntityPagination
+      page={query.data.currentPage}
+      totalPages={query.data.totalPages}
+      disabled={query.isFetching}
+      onPageChange={(page) => void setParams({ ...params, page })}
+    />
   );
 }
 
