@@ -1,8 +1,12 @@
+import "dotenv/config";
 import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 
+const ngrokDomain = process.env.NGROK_DOMAIN;
+
 const nextConfig: NextConfig = {
   /* config options here */
+  allowedDevOrigins: ngrokDomain ? [ngrokDomain] : [],
   devIndicators: false,
   cacheComponents: true,
   partialPrefetching: true,

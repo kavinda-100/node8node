@@ -94,7 +94,7 @@ export const HttpRequestDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={"min-w-100 w-full"}>
+      <DialogContent className={"w-auto min-w-50 md:min-w-150"}>
         <DialogHeader>
           <DialogTitle>HTTP Request</DialogTitle>
           <DialogDescription>

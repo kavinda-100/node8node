@@ -1,7 +1,7 @@
 import { inngest } from "@/inngest/client";
 import { NonRetriableError } from "inngest";
 import { db } from "@/lib/prisma";
-import { topologicalSort } from "@/inngest/utils";
+import { topologicalSort } from "@/inngest/sort";
 import { getExecutor } from "@/inngest/executors/executor-registry";
 import { WorkflowContext } from "@/inngest/types";
 import { workflowChannel } from "@/inngest/channels/workflow-channel";
@@ -50,7 +50,6 @@ export const executeWorkflow = inngest.createFunction(
     });
 
     let context: WorkflowContext = event.data.initialContext || {};
-    // const executionId = event.data.executionId || event.id;
     const channel = workflowChannel({ workflowId });
 
     for (const node of sortedNodes) {
@@ -99,6 +98,7 @@ export const executeWorkflow = inngest.createFunction(
     return {
       workflowId,
       userId,
+      executionId,
       result: context,
     };
   },

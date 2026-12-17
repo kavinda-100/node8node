@@ -17,7 +17,8 @@
     "db:reset": "prisma migrate reset",
     "db:push": "prisma db push",
     "db:studio": "prisma studio",
-    "inngest:dev": "npx inngest-cli@latest dev"
+    "inngest:dev": "npx inngest-cli@latest dev",
+    "ngrok:dev": "ngrok http 3000 --url https://destined-boar-personally.ngrok-free.app"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.115",
