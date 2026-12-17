@@ -10,6 +10,12 @@ export const polarClient = createPolarCore({
 });
 
 export const auth = betterAuth({
+  trustedOrigins: [
+    process.env.BETTER_AUTH_URL!,
+    ...(process.env.NGROK_DOMAIN
+      ? [`https://${process.env.NGROK_DOMAIN}`]
+      : []),
+  ],
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
