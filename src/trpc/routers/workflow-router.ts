@@ -10,8 +10,7 @@ import { faker } from "@faker-js/faker";
 import { PAGINATION } from "@/configs/constants";
 import { NodeType } from "@/generated/prisma/enums";
 import { Node, Edge } from "@xyflow/react";
-import { inngest } from "@/inngest/client";
-import { EXECUTE_WORKFLOW_EVENT_ID } from "@/inngest/functions/workflows";
+import { sendWorkflowExecution } from "@/inngest/utils";
 
 export const workflowRouter = createTRPCRouter({
   execute: premiumProcedure
@@ -46,13 +45,11 @@ export const workflowRouter = createTRPCRouter({
         });
       }
 
-      await inngest.send({
-        name: EXECUTE_WORKFLOW_EVENT_ID,
-        data: {
-          workflowId: input.workflowId,
-          userId: ctx.auth.user.id,
-          executionId: input.executionId,
-        },
+      // inngest trigger
+      await sendWorkflowExecution({
+        workflowId: input.workflowId,
+        userId: ctx.auth.user.id,
+        executionId: input.executionId,
       });
 
       return {
