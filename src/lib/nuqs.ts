@@ -15,3 +15,9 @@ export const workflowParamsLoader = createLoader(workflowParams);
 
 export const credentialParams = { ...workflowParams };
 export const credentialParamsLoader = createLoader(credentialParams);
+
+export const executionParams = {
+  page: workflowParams.page,
+  limit: workflowParams.limit,
+};
+export const executionParamsLoader = createLoader(executionParams);
