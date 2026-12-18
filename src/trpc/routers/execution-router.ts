@@ -3,6 +3,7 @@ import { z } from "zod";
 import { db } from "@/lib/prisma";
 import { TRPCError } from "@trpc/server";
 import { PAGINATION } from "@/configs/constants";
+import { firstWorkflowTrigger } from "@/lib/workflow-trigger";
 
 export const executionRouter = createTRPCRouter({
   getOne: protectedProcedure
@@ -73,7 +74,11 @@ export const executionRouter = createTRPCRouter({
                 userId: ctx.auth.user.id,
               },
             },
-            include: { workflow: { select: { id: true, name: true } } },
+            include: {
+              workflow: {
+                select: { id: true, name: true, nodes: firstWorkflowTrigger },
+              },
+            },
             orderBy: { createdAt: "desc" },
             take: input.limit,
             skip: (input.page - 1) * input.limit,
