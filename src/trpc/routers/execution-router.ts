@@ -16,7 +16,7 @@ export const executionRouter = createTRPCRouter({
       try {
         execution = await db.execution.findUnique({
           where: {
-            id: input.id,
+            id: input.id, // Database row ID, not the execution correlation ID.
             workflow: {
               userId: ctx.auth.user.id,
             },

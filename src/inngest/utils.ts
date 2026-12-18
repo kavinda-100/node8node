@@ -1,8 +1,9 @@
 import { inngest } from "./client";
 import { createId } from "@paralleldrive/cuid2";
 import { EXECUTE_WORKFLOW_EVENT_ID } from "@/inngest/functions/workflows";
-import type { ExecutionStatus } from "@/generated/prisma/enums";
 import { db } from "@/lib/prisma";
+import type { Prisma } from "@/generated/prisma/client";
+import { NonRetriableError } from "inngest";
 
 /**
  * Abstracted function to send a workflow execution event to Inngest.
@@ -27,11 +28,10 @@ type SaveWorkflowExecutionData = {
   executionId: string;
   workflowId: string;
   inngestEventId: string;
-  status: ExecutionStatus;
+  status: "RUNNING" | "SUCCESS" | "FAILED";
   error?: string;
   errorStack?: string;
-  output?: Record<string, any>; // initialContext
-  completedAt?: Date;
+  output?: Record<string, unknown>;
 };
 /**
  * Saves the workflow execution data to the database.
@@ -49,32 +49,54 @@ export const saveWorkflowExecution = async (
     error,
     errorStack,
     output,
-    completedAt,
   } = data;
 
-  try {
-    await db.execution.upsert({
-      where: { executionId },
-      update: {
-        status,
-        error,
-        errorStack,
-        output: JSON.stringify(output),
-        completedAt,
-      },
-      create: {
-        executionId,
-        workflowId,
-        inngestEventId,
-        status,
-        error,
-        errorStack,
-        output: JSON.stringify(output),
-        completedAt,
-      },
+  // Normalize values exactly as they would be sent over JSON, while storing an
+  // object in the JSON column rather than a JSON-encoded string.
+  const jsonOutput: Prisma.InputJsonValue | undefined =
+    output === undefined ? undefined : JSON.parse(JSON.stringify(output));
+  const identity = { executionId, workflowId, inngestEventId };
+
+  if (status === "RUNNING") {
+    const existing = await db.execution.findUnique({ where: { executionId } });
+    if (existing) {
+      if (
+        existing.workflowId !== workflowId ||
+        existing.inngestEventId !== inngestEventId
+      ) {
+        throw new NonRetriableError(
+          "Execution ID already belongs to another run",
+        );
+      }
+      return;
+    }
+    await db.execution.create({
+      data: { ...identity, status, output: jsonOutput },
     });
-  } catch (e) {
-    // silently catch the error to avoid crashing the workflow execution, but log it for debugging purposes
-    console.log("Error saving workflow execution:", e);
+    return;
+  }
+
+  const result = await db.execution.updateMany({
+    where: { ...identity, status: "RUNNING" },
+    data: {
+      status,
+      error:
+        status === "FAILED" ? (error ?? "Workflow execution failed") : null,
+      errorStack: status === "FAILED" ? (errorStack ?? null) : null,
+      output: jsonOutput,
+      completedAt: new Date(),
+    },
+  });
+  if (result.count === 0) {
+    const existing = await db.execution.findUnique({ where: { executionId } });
+    if (
+      existing?.workflowId === workflowId &&
+      existing.inngestEventId === inngestEventId &&
+      existing.status === status
+    )
+      return;
+    throw new NonRetriableError(
+      "Execution record missing or belongs to another run",
+    );
   }
 };
