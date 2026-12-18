@@ -21,8 +21,7 @@ import { useRouter } from "next/navigation";
 import { useUpgradeModel } from "@/hooks/use-upgradeModel";
 import { useWorkflowsParam } from "@/hooks/workflows/use-workflows-param";
 import { useEntitySearch } from "@/hooks/use-entity-search";
-import type { Workflow } from "@/generated/prisma/client";
-import { WorkflowIcon } from "lucide-react";
+import { NodeIcon } from "@/components/nodes/node-icon";
 import { formatDistanceToNow } from "date-fns";
 import { EditWorkflowDialog } from "@/components/workflows/edit-workflow-dialog";
 
@@ -40,7 +39,11 @@ const Workflows = () => {
 };
 export default Workflows;
 
-export const WorkflowsItem = ({ workflow }: { workflow: Workflow }) => {
+type WorkflowListItem = ReturnType<
+  typeof useSuspenseGetManyWorkflows
+>["query"]["data"]["workflows"][number];
+
+export const WorkflowsItem = ({ workflow }: { workflow: WorkflowListItem }) => {
   const removeWorkflow = useRemoveWorkflow();
   const [editOpen, setEditOpen] = React.useState(false);
 
@@ -51,7 +54,7 @@ export const WorkflowsItem = ({ workflow }: { workflow: Workflow }) => {
         title={workflow.name}
         description={workflow.description ?? ""}
         footerText={`Created ${formatDistanceToNow(new Date(workflow.createdAt), { addSuffix: true })} - Updated ${formatDistanceToNow(new Date(workflow.updatedAt), { addSuffix: true })}`}
-        image={<WorkflowIcon className="size-6" />}
+        image={<NodeIcon type={workflow.nodes[0]?.type} />}
         onEdit={() => setEditOpen(true)}
         onRemove={() => removeWorkflow.mutate({ workflowId: workflow.id })}
         isRemoving={removeWorkflow.isPending}

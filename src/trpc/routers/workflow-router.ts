@@ -15,6 +15,7 @@ import {
 } from "@/generated/prisma/enums";
 import { Node, Edge } from "@xyflow/react";
 import { sendWorkflowExecution } from "@/inngest/utils";
+import { firstWorkflowTrigger } from "@/lib/workflow-trigger";
 
 export const workflowRouter = createTRPCRouter({
   execute: premiumProcedure
@@ -389,6 +390,7 @@ export const workflowRouter = createTRPCRouter({
                 mode: "insensitive",
               },
             },
+            include: { nodes: firstWorkflowTrigger },
             orderBy: {
               updatedAt: "desc",
             },
