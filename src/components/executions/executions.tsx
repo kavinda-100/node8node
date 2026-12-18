@@ -3,7 +3,7 @@
 import { Suspense } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import { formatDistanceToNow } from "date-fns";
-import { ActivityIcon } from "lucide-react";
+import { NodeIcon } from "@/components/nodes/node-icon";
 import {
   EntityContainer,
   EntityEmptyView,
@@ -66,7 +66,7 @@ function ExecutionsList() {
           title={execution.workflow.name}
           description={`Execution ${execution.executionId}`}
           footerText={`Started ${formatDistanceToNow(new Date(execution.startedAt), { addSuffix: true })}`}
-          image={<ActivityIcon className="size-6" />}
+          image={<NodeIcon type={execution.workflow.nodes[0]?.type} />}
           actions={<ExecutionStatusBadge status={execution.status} />}
         />
       )}
