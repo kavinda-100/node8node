@@ -201,7 +201,6 @@ model Execution {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@unique([id, workflowId, inngestEventId, executionId])
-  @@index([executionId, inngestEventId])
+  @@index([workflowId, createdAt])
   @@map("execution")
 }
