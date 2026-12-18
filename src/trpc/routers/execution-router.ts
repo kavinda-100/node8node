@@ -73,6 +73,7 @@ export const executionRouter = createTRPCRouter({
                 userId: ctx.auth.user.id,
               },
             },
+            include: { workflow: { select: { id: true, name: true } } },
             orderBy: { createdAt: "desc" },
             take: input.limit,
             skip: (input.page - 1) * input.limit,

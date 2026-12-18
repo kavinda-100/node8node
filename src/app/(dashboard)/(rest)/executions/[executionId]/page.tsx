@@ -1,13 +1,31 @@
-import React from "react";
+import { Suspense } from "react";
+import { ErrorBoundary } from "react-error-boundary";
+import ExecutionDetail, {
+  ExecutionErrorView,
+  ExecutionLoadingView,
+} from "@/components/executions/execution-detail";
+import { HydrateClient, prefetch, trpc } from "@/trpc/server";
 
-interface PageProps {
-  params: Promise<{
-    executionId: string;
-  }>;
+type Props = { params: Promise<{ executionId: string }> };
+
+export default function Page({ params }: Props) {
+  return (
+    <Suspense fallback={<ExecutionLoadingView />}>
+      <ExecutionPage params={params} />
+    </Suspense>
+  );
 }
 
-const Page = async ({ params }: PageProps) => {
+async function ExecutionPage({ params }: Props) {
   const { executionId } = await params;
-  return <div>{executionId}</div>;
-};
-export default Page;
+  prefetch(trpc.execution.getOne.queryOptions({ id: executionId }));
+  return (
+    <HydrateClient>
+      <ErrorBoundary fallback={<ExecutionErrorView />}>
+        <Suspense fallback={<ExecutionLoadingView />}>
+          <ExecutionDetail id={executionId} />
+        </Suspense>
+      </ErrorBoundary>
+    </HydrateClient>
+  );
+}
