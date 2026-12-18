@@ -5,6 +5,9 @@
 /src/generated/prisma
 /prisma/migrations/*
 !/prisma/migrations/20261217160000_add_credential_provider/
+!/prisma/migrations/20261217153217_add_execution_table/
+!/prisma/migrations/20261218053110_add_indexs_to_execution_table/
+!/prisma/migrations/20261218090000_repair_execution_history/
 /.pnp
 .pnp.*
 .yarn/*
