@@ -5,6 +5,7 @@ import { topologicalSort } from "@/inngest/sort";
 import { getExecutor } from "@/inngest/executors/executor-registry";
 import { WorkflowContext } from "@/inngest/types";
 import { workflowChannel } from "@/inngest/channels/workflow-channel";
+import { saveWorkflowExecution } from "@/inngest/utils";
 
 export const EXECUTE_WORKFLOW_EVENT_ID = "app/workflow.execute";
 
@@ -52,6 +53,14 @@ export const executeWorkflow = inngest.createFunction(
     let context: WorkflowContext = event.data.initialContext || {};
     const channel = workflowChannel({ workflowId });
 
+    await saveWorkflowExecution({
+      executionId,
+      workflowId,
+      inngestEventId: event.id,
+      status: "RUNNING",
+      output: context,
+    });
+
     for (const node of sortedNodes) {
       await step.realtime.publish(
         `node-${node.id}-loading`,
@@ -73,7 +82,7 @@ export const executeWorkflow = inngest.createFunction(
           workflowId,
           step,
         });
-      } catch (error) {
+      } catch (error: Error | any) {
         await step.realtime.publish(
           `node-${node.id}-error`,
           channel.nodeStatus,
@@ -83,8 +92,19 @@ export const executeWorkflow = inngest.createFunction(
             status: "error",
           },
         );
+        await saveWorkflowExecution({
+          executionId,
+          workflowId,
+          inngestEventId: event.id,
+          status: "FAILED",
+          error: error?.message,
+          errorStack: error?.stack,
+          output: context,
+          completedAt: new Date(),
+        });
         throw error;
       }
+
       await step.realtime.publish(
         `node-${node.id}-success`,
         channel.nodeStatus,
@@ -95,6 +115,15 @@ export const executeWorkflow = inngest.createFunction(
         },
       );
     }
+
+    await saveWorkflowExecution({
+      executionId,
+      workflowId,
+      inngestEventId: event.id,
+      status: "SUCCESS",
+      output: context,
+      completedAt: new Date(),
+    });
 
     return {
       workflowId,

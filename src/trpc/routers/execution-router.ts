@@ -12,8 +12,9 @@ export const executionRouter = createTRPCRouter({
       }),
     )
     .query(async ({ ctx, input }) => {
+      let execution;
       try {
-        return db.execution.findUniqueOrThrow({
+        execution = await db.execution.findUnique({
           where: {
             id: input.id,
             workflow: {
@@ -25,6 +26,7 @@ export const executionRouter = createTRPCRouter({
               select: {
                 id: true,
                 name: true,
+                description: true,
               },
             },
           },
@@ -36,6 +38,14 @@ export const executionRouter = createTRPCRouter({
           message: "An error occurred while fetching the execution.",
         });
       }
+
+      if (!execution) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Execution not found.",
+        });
+      }
+      return execution;
     }),
   getMany: protectedProcedure
     .input(
