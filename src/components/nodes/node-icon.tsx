@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { GlobeIcon, MousePointerIcon, WorkflowIcon } from "lucide-react";
 import { NodeType } from "@/generated/prisma/enums";
+import { cn } from "@/lib/utils";
 
 const nodeIcons: Record<NodeType, string> = {
   [NodeType.INITIAL]: "workflow",
@@ -33,7 +34,10 @@ export function NodeIcon({ type }: { type?: NodeType | null }) {
       alt=""
       width={24}
       height={24}
-      className="size-6 object-contain"
+      className={cn(
+        "size-6 object-contain",
+        type === NodeType.OPENAI && "dark:invert",
+      )}
     />
   );
 }

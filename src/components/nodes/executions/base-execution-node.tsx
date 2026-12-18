@@ -56,7 +56,13 @@ export const BaseExecutionNode = React.memo(
           <BaseNode status={status} onDoubleClick={onDoubleClick}>
             <BaseNodeContent>
               {typeof Icon === "string" ? (
-                <Image src={Icon} alt={name} width={16} height={16} />
+                <Image
+                  src={Icon}
+                  alt={name}
+                  width={16}
+                  height={16}
+                  className={Icon === "/openai.svg" ? "dark:invert" : undefined}
+                />
               ) : (
                 <Icon className="size-4 text-muted-foreground" />
               )}
