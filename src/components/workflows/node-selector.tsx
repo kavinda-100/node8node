@@ -16,6 +16,7 @@ import { useReactFlow } from "@xyflow/react";
 import { toast } from "@/components/ui/toast";
 import { createId } from "@paralleldrive/cuid2";
 import { nodeMetadata } from "@/components/nodes/node-metadata";
+import { cn } from "@/lib/utils";
 
 export type NodeTypeOption = {
   type: NodeType;
@@ -214,7 +215,10 @@ const NodeSelector: React.FC<NodeSelectorProps> = ({ children }) => {
                       alt={nodeType.label}
                       width={20}
                       height={20}
-                      className="size-5 object-contain rounded-sm"
+                      className={cn(
+                        "size-5 object-contain rounded-sm",
+                        nodeType.type === NodeType.OPENAI && "dark:invert",
+                      )}
                     />
                   ) : (
                     <Icon className="size-5" />

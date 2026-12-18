@@ -164,6 +164,7 @@ export const EntityPagination: React.FC<EntityPaginationProps> = ({
           variant={"outline"}
           onClick={() => onPageChange(Math.max(1, page - 1))}
           disabled={page <= 1 || disabled}
+          className={"cursor-pointer"}
         >
           Previous
         </Button>
@@ -171,6 +172,7 @@ export const EntityPagination: React.FC<EntityPaginationProps> = ({
           variant={"outline"}
           onClick={() => onPageChange(Math.min(totalPages, page + 1))}
           disabled={page >= totalPages || disabled}
+          className={"cursor-pointer"}
         >
           Next
         </Button>
