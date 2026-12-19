@@ -8,6 +8,7 @@ import { geminiAINodeExecutor } from "@/inngest/executors/gemini-ai-executor";
 import { openAINodeExecutor } from "@/inngest/executors/openai-executor";
 import { anthropicNodeExecutor } from "@/inngest/executors/anthropic-executor";
 import { discordNodeExecutor } from "@/inngest/executors/discord-executor";
+import { slackNodeExecutor } from "@/inngest/executors/slack-executor";
 
 export const executeRegistry: Record<NodeType, NodeExecutor> = {
   [NodeType.INITIAL]: manualTriggerExecutor,
@@ -18,7 +19,7 @@ export const executeRegistry: Record<NodeType, NodeExecutor> = {
   [NodeType.GEMINI]: geminiAINodeExecutor,
   [NodeType.OPENAI]: openAINodeExecutor,
   [NodeType.ANTHROPIC]: anthropicNodeExecutor,
-  [NodeType.SLACK]: manualTriggerExecutor,
+  [NodeType.SLACK]: slackNodeExecutor,
   [NodeType.DISCORD]: discordNodeExecutor,
 };
 
