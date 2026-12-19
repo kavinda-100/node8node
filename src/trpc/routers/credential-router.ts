@@ -9,6 +9,7 @@ import {
 } from "@/trpc/init";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import axios from "axios";
 
 const credentialId = z.string().min(1);
 
@@ -212,6 +213,78 @@ export const credentialRouter = createTRPCRouter({
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to retrieve credentials",
+        });
+      }
+    }),
+  findTelegramChats: protectedProcedure
+    .input(z.object({ credentialId }))
+    .mutation(async ({ ctx, input }) => {
+      const credential = await db.credential.findFirst({
+        where: {
+          id: input.credentialId,
+          userId: ctx.auth.user.id,
+          type: CredentialType.API_KEY,
+          provider: CredentialProvider.TELEGRAM,
+        },
+        select: { value: true },
+      });
+      if (!credential) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Credential unavailable",
+        });
+      }
+
+      try {
+        const token = decryptCredential(credential.value);
+        const response = await axios.post(
+          `https://api.telegram.org/bot${token}/getUpdates`,
+          { limit: 100, timeout: 0 },
+          { timeout: 10000 },
+        );
+        const chat = z.object({
+          id: z.number().int().safe(),
+          title: z.string().optional(),
+          first_name: z.string().optional(),
+          last_name: z.string().optional(),
+          username: z.string().optional(),
+        });
+        const message = z.object({ chat });
+        const result = z
+          .object({
+            ok: z.literal(true),
+            result: z.array(
+              z.object({
+                message: message.optional(),
+                edited_message: message.optional(),
+                channel_post: message.optional(),
+                edited_channel_post: message.optional(),
+              }),
+            ),
+          })
+          .parse(response.data);
+        const chats = new Map<string, { id: string; name: string }>();
+        for (const update of result.result) {
+          const found = (
+            update.message ??
+            update.edited_message ??
+            update.channel_post ??
+            update.edited_channel_post
+          )?.chat;
+          if (!found) continue;
+          const id = String(found.id);
+          const name =
+            found.title ||
+            [found.first_name, found.last_name].filter(Boolean).join(" ") ||
+            (found.username ? `@${found.username}` : id);
+          chats.set(id, { id, name });
+        }
+        return [...chats.values()];
+      } catch {
+        // Do not expose Telegram or Axios errors: their request URL contains the token.
+        throw new TRPCError({
+          code: "BAD_GATEWAY",
+          message: "Could not look up Telegram chats",
         });
       }
     }),

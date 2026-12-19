@@ -104,6 +104,7 @@ enum NodeType {
   OPENAI
   DISCORD
   SLACK
+  TELEGRAM
 }
 
 model Node {
@@ -155,6 +156,7 @@ enum CredentialType {
 }
 
 enum CredentialProvider {
+  TELEGRAM
   GEMINI
   OPENAI
   ANTHROPIC

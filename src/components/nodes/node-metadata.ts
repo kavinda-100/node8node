@@ -42,4 +42,8 @@ export const nodeMetadata: Record<
     description: "Send a message to Discord",
   },
   [NodeType.SLACK]: { label: "Slack", description: "Send a message to Slack" },
+  [NodeType.TELEGRAM]: {
+    label: "Telegram",
+    description: "Send a message to Telegram",
+  },
 };
