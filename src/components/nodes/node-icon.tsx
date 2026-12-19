@@ -14,6 +14,7 @@ const nodeIcons: Record<NodeType, string> = {
   [NodeType.ANTHROPIC]: "/anthropic.svg",
   [NodeType.DISCORD]: "/discord.svg",
   [NodeType.SLACK]: "/slack.svg",
+  [NodeType.TELEGRAM]: "/telegram.svg",
 };
 
 export function getNodeIcon(type?: NodeType | null): string {

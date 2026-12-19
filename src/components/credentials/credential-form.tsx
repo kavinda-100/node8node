@@ -154,7 +154,9 @@ export function CredentialForm({
                         ? "OpenAI"
                         : field.value === "ANTHROPIC"
                           ? "Anthropic"
-                          : "None"}
+                          : field.value === "TELEGRAM"
+                            ? "Telegram"
+                            : "None"}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
@@ -163,6 +165,7 @@ export function CredentialForm({
                     <SelectItem value="GEMINI">Gemini</SelectItem>
                     <SelectItem value="OPENAI">OpenAI</SelectItem>
                     <SelectItem value="ANTHROPIC">Anthropic</SelectItem>
+                    <SelectItem value="TELEGRAM">Telegram</SelectItem>
                   </SelectGroup>
                 </SelectContent>
               </Select>
