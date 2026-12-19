@@ -8,6 +8,8 @@ import { StripeTriggerNode } from "@/components/nodes/triggers/stripe/node";
 import { GeminiAINode } from "@/components/nodes/executions/gemini/node";
 import { OpenAINode } from "@/components/nodes/executions/openai/node";
 import { AnthropicAINode } from "@/components/nodes/executions/anthropic/node";
+import { DiscordNode } from "@/components/nodes/executions/discod/node";
+import { SlackNode } from "@/components/nodes/executions/slack/node";
 
 export const nodeComponents = {
   [NodeType.INITIAL]: InitialNode,
@@ -18,6 +20,8 @@ export const nodeComponents = {
   [NodeType.GEMINI]: GeminiAINode,
   [NodeType.OPENAI]: OpenAINode,
   [NodeType.ANTHROPIC]: AnthropicAINode,
+  [NodeType.DISCORD]: DiscordNode,
+  [NodeType.SLACK]: SlackNode,
 } as const satisfies NodeTypes;
 
 export type RegisteredNodeType = keyof typeof nodeComponents;
