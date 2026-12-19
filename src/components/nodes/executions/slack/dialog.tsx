@@ -80,13 +80,29 @@ export const SlackDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-auto min-w-50 md:min-w-150">
+      <DialogContent className="max-h-[90dvh] w-auto min-w-50 overflow-y-auto md:min-w-150">
         <DialogHeader>
           <DialogTitle>Slack</DialogTitle>
           <DialogDescription>
             Configure settings for the Slack node.
           </DialogDescription>
         </DialogHeader>
+        <details className="text-muted-foreground text-sm">
+          <summary className="cursor-pointer font-medium text-foreground">
+            How to set up Slack
+          </summary>
+          <ol className="mt-2 list-decimal space-y-2 pl-4">
+            <li>Enable Incoming Webhooks in your Slack app.</li>
+            <li>
+              Add a webhook to your workspace and copy its URL into the field
+              below.
+            </li>
+            <li>
+              Make sure the <strong>key</strong> is <strong>content</strong>{" "}
+              when you set up the webhook payload in Slack.
+            </li>
+          </ol>
+        </details>
         <form onSubmit={form.handleSubmit(handleSubmit)} className="mt-4">
           <FieldGroup>
             <Controller
@@ -127,15 +143,6 @@ export const SlackDialog = ({
                     aria-invalid={fieldState.invalid}
                     placeholder="https://hooks.slack.com/services/..."
                   />
-                  <FieldDescription>
-                    Enable Incoming Webhooks in your Slack app, add a webhook to
-                    your workspace, and copy its URL.
-                    <span className="mt-2 block rounded-sm border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-amber-900 dark:text-amber-200">
-                      Make sure the <strong>key</strong> is{" "}
-                      <strong>content</strong> when you set up the webhook
-                      payload in Slack.
-                    </span>
-                  </FieldDescription>
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
                   )}
