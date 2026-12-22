@@ -74,6 +74,11 @@ const executionNodes: NodeTypeOption[] = [
     ...nodeMetadata[NodeType.SLACK],
     icon: "/slack.svg",
   },
+  {
+    type: NodeType.TELEGRAM,
+    ...nodeMetadata[NodeType.TELEGRAM],
+    icon: "/telegram.svg",
+  },
 ];
 
 interface NodeSelectorProps {

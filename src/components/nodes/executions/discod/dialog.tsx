@@ -89,13 +89,23 @@ export const DiscordDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={"w-auto min-w-50 md:min-w-150"}>
+      <DialogContent className="max-h-[90dvh] w-auto min-w-50 overflow-y-auto md:min-w-150">
         <DialogHeader>
           <DialogTitle>Discord</DialogTitle>
           <DialogDescription>
             Configure settings for the Discord node.
           </DialogDescription>
         </DialogHeader>
+        <details className="text-muted-foreground text-sm">
+          <summary className="cursor-pointer font-medium text-foreground">
+            How to set up Discord
+          </summary>
+          <ol className="mt-2 list-decimal space-y-2 pl-4">
+            <li>Open your Discord channel settings and select Integrations.</li>
+            <li>Choose Webhooks, then create a new webhook.</li>
+            <li>Copy the webhook URL and paste it into the field below.</li>
+          </ol>
+        </details>
         <form onSubmit={form.handleSubmit(handleSubmit)} className="mt-4">
           <FieldGroup>
             <Controller
@@ -136,10 +146,6 @@ export const DiscordDialog = ({
                     aria-invalid={fieldState.invalid}
                     placeholder="https://discord.com/api/webhooks/..."
                   />
-                  <FieldDescription>
-                    Get this from Discord: Channel Settings → Integrations →
-                    Webhooks → New Webhook → Copy Webhook URL
-                  </FieldDescription>
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
                   )}

@@ -11,6 +11,8 @@ import { AnthropicAINode } from "@/components/nodes/executions/anthropic/node";
 import { DiscordNode } from "@/components/nodes/executions/discod/node";
 import { SlackNode } from "@/components/nodes/executions/slack/node";
 
+import { TelegramNode } from "@/components/nodes/executions/telegram/node";
+
 export const nodeComponents = {
   [NodeType.INITIAL]: InitialNode,
   [NodeType.MANUAL_TRIGGER]: ManualTriggerNode,
@@ -22,6 +24,7 @@ export const nodeComponents = {
   [NodeType.ANTHROPIC]: AnthropicAINode,
   [NodeType.DISCORD]: DiscordNode,
   [NodeType.SLACK]: SlackNode,
+  [NodeType.TELEGRAM]: TelegramNode,
 } as const satisfies NodeTypes;
 
 export type RegisteredNodeType = keyof typeof nodeComponents;
