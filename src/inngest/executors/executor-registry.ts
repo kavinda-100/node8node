@@ -10,6 +10,8 @@ import { anthropicNodeExecutor } from "@/inngest/executors/anthropic-executor";
 import { discordNodeExecutor } from "@/inngest/executors/discord-executor";
 import { slackNodeExecutor } from "@/inngest/executors/slack-executor";
 
+import { telegramNodeExecutor } from "@/inngest/executors/telegram-executor";
+
 export const executeRegistry: Record<NodeType, NodeExecutor> = {
   [NodeType.INITIAL]: manualTriggerExecutor,
   [NodeType.MANUAL_TRIGGER]: manualTriggerExecutor,
@@ -21,6 +23,7 @@ export const executeRegistry: Record<NodeType, NodeExecutor> = {
   [NodeType.ANTHROPIC]: anthropicNodeExecutor,
   [NodeType.SLACK]: slackNodeExecutor,
   [NodeType.DISCORD]: discordNodeExecutor,
+  [NodeType.TELEGRAM]: telegramNodeExecutor,
 };
 
 export const getExecutor = (nodeType: NodeType): NodeExecutor => {

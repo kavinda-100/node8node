@@ -211,6 +211,7 @@ export const workflowRouter = createTRPCRouter({
             [NodeType.GEMINI]: CredentialProvider.GEMINI,
             [NodeType.OPENAI]: CredentialProvider.OPENAI,
             [NodeType.ANTHROPIC]: CredentialProvider.ANTHROPIC,
+            [NodeType.TELEGRAM]: CredentialProvider.TELEGRAM,
           };
           for (const node of input.nodes) {
             const provider = providers[node.type ?? ""];
@@ -335,7 +336,8 @@ export const workflowRouter = createTRPCRouter({
           ...((node.data as Record<string, unknown>) || {}),
           ...(node.type === NodeType.GEMINI ||
           node.type === NodeType.OPENAI ||
-          node.type === NodeType.ANTHROPIC
+          node.type === NodeType.ANTHROPIC ||
+          node.type === NodeType.TELEGRAM
             ? { credentialId: node.credentialId ?? "" }
             : {}),
         },

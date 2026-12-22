@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import LogOutButton from "@/components/auth/log-out-button";
 import {
   KeyRoundIcon,
@@ -10,6 +10,7 @@ import {
   HistoryIcon,
   SparklesIcon,
   PanelsTopLeftIcon,
+  HouseIcon,
 } from "lucide-react";
 import {
   Sidebar,
@@ -35,6 +36,7 @@ const links = [
 ];
 
 export default function AppSidebar() {
+  const router = useRouter();
   const pathname = usePathname();
   const { setOpenMobile } = useSidebar();
   const { hasActiveSubscription, isLoading } = useHasActiveSubscription();
@@ -101,6 +103,17 @@ export default function AppSidebar() {
       <SidebarSeparator />
       <SidebarFooter className="p-3 group-data-[collapsible=icon]:p-2">
         <SidebarMenu className="gap-1">
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              type="button"
+              tooltip="Go To Home"
+              className="h-10 gap-3 px-3 cursor-pointer"
+              onClick={() => router.push("/")}
+            >
+              <HouseIcon aria-hidden="true" />
+              <span>Home</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
           {!isLoading && !hasActiveSubscription && (
             <SidebarMenuItem>
               <SidebarMenuButton
