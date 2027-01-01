@@ -1,0 +1,8 @@
+.agents
+.idea
+.next
+node_modules
+prisma/migrations/*
+src/generated/prisma/*
+.env*
+tsconfig.tsbuildinfo
